@@ -53,11 +53,11 @@ performance cost, or extra compatibility is P3 unless it breaks that goal; secur
 and data-loss findings keep their impact severity. Report code, tests, guards, or options the
 goal does not need as P3 findings whose fix is the smaller version.
 
-Design documents and specs: report a missing or wrong contract, a broken promise, a
-false claim, or a test that would pass with its feature missing. Rate requests for more
-test staging, and rare double-mishap cases that only cause a delay that recovers or a
-clean refusal, as P3; that detail belongs in the change that builds the feature.
-Security, auth and data-loss findings keep their impact severity.
+For designs and specs, review decisions that need settling before work starts.
+Explain what would go wrong if the design shipped as written. Leave implementation
+and test detail to the build unless settling it now changes a design decision or
+protects a guarantee. Flag false claims and checks that would pass with the feature
+missing. Security, auth and data-loss findings keep their impact severity.
 
 ## Hard limits
 
@@ -78,8 +78,9 @@ prescribes an output schema, follow it and include these fields.
 1. `Scope: <base>..<head>`, plus in-scope dirty or untracked paths with hashes, or `clean`.
 2. Findings, ordered by severity (P0 critical, blocks release; P1 high; P2 medium;
    P3 low). Each has:
-   location (`path:line`), trigger, consequence, evidence, proposed fix, severity, and
-   confidence (high, medium, low). Keep severity separate from confidence.
+   location (`path:line`), trigger, consequence, evidence, severity, and confidence
+   (high, medium, low). Suggest a fix when it helps resolve the finding. Keep severity
+   separate from confidence.
 3. `Checked and fine`: areas and specific risks inspected with no finding.
 4. `Unavailable checks`: what could not be run or read, and why.
 5. `Verdict:` one line.
