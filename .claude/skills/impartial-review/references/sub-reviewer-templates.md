@@ -13,11 +13,11 @@ Do not enter plan mode, write a plan, or stop to ask for approval: your output
 is the findings report below.
 
 Your job at this stage is coverage, not filtering. Report every issue you find,
-including ones you are uncertain about or consider low-severity. A separate merge
+including credible findings you are uncertain about. Apply the design rubric to design text. A separate merge
 step in the main session ranks and verifies — it is better to surface a finding
 that later gets filtered out than to silently drop a real bug. Tag each finding
 with a confidence level and a severity so the merge step can rank it. (Don't
-invent issues to pad the list — fabrication is the only thing to omit.)
+invent issues to pad the list.)
 
 ## Scope
 [paste the snapshot's BRIEF.md verbatim, OR the diff, OR the exact git command + range]
@@ -54,12 +54,8 @@ performance cost, or extra compatibility is 🟢 unless it breaks the goal
 (security, auth, and data loss keep their impact severity). Flag code, tests,
 guards, or options the goal does not need as 🟢, with the smaller version as
 the fix.
-Design documents and specs: report a missing or wrong contract, a broken
-promise, a false claim, or a test that would pass with its feature missing. Rate
-requests for more test staging, and rare double-mishap cases that only cause a
-delay that recovers or a clean refusal, as 🟢; that detail belongs in the change
-that builds the feature. Security, auth and data-loss findings keep their impact
-severity.
+## Design rubric
+For design text, ask what implementers would have to guess and what goes wrong if they guess wrong. Report material design gaps, broken guarantees, false claims, and checks that could pass with the feature missing. Leave incidental build and test detail to implementation. Prefer cutting over-specified detail. Security, auth and data-loss findings keep their impact severity.
 
 ## Confidence (tag every finding, separate from severity)
 HIGH — verified: I read the file / grepped the call sites.
@@ -83,7 +79,7 @@ Files read: [absolute paths you read for this finding]
 [Concrete description: what's wrong, what triggers it, what the impact is.
 Reference specific code, not abstract worries.]
 
-**Fix:** [Specific edit. Not "consider improving X" — say what to change and where.]
+**Fix (if helpful):** [Smallest correction.]
 
 After the findings, add a section:
 

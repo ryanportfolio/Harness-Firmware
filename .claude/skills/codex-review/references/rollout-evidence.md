@@ -18,9 +18,9 @@ Mandatory read from Step 4 of [../SKILL.md](../SKILL.md) before collecting evide
 | `evidence.exitedReviewMode` | count of `ExitedReviewMode` items in the parent; the last one is written to `review-output.json` |
 | `evidence.toolCalls` | `custom_tool_call` exec and `function_call` records counted |
 | `evidence.spawnCalls` | `function_call` records named `spawn_agent`; expect 0 |
-| `evidence.diffReads` | commands containing `git diff <base> <head>`, `git diff <base>..<head>` or `git show <head>` (or `git diff <head>` for one SHA), from `--expect-diff` |
+| `evidence.diffReads` | Tool-call text matching `git diff <base> <head>`, `git diff <base>..<head>` or `git show <head>` (or `git diff <head>` for one SHA), from `--expect-diff`. Check tool results for successful patch access. |
 | `evidence.untrackedListed` | a command contained `--untracked-files=all` |
-| `evidence.expectedReads`, `expectedReadSamples` | commands matching the `--expect-read` path, excluding ones that start with `rg`, `grep`, `find` or `ls`; the first 3 samples (200 chars) |
+| `evidence.expectedReads`, `expectedReadSamples` | Tool-call text matching the `--expect-read` path, excluding ones that start with `rg`, `grep`, `find` or `ls`; the first 3 samples (200 chars) |
 
 ## Notes
 

@@ -43,7 +43,7 @@ Findings are bound to the snapshot's scope hash. Before accepting findings, run 
 Before picking a review mode in Step 2 and before writing any reviewer prompt, read [the review buckets](references/buckets.md) completely. It defines Buckets A–G and the bullets each prompt pastes.
 
 - **Tiny diff (< 50 changed lines, single file, no schema/auth/cache code):** use one fresh leaf reviewer covering all relevant buckets, including project rules.
-- **Everything else:** cover all five buckets with fresh reviewers, one per bucket, in bounded batches (see Step 3).
+- **Everything else:** cover all applicable buckets with fresh reviewers, one per bucket, in bounded batches (see Step 3).
 - **Open lens (everything but a tiny diff):** add one Bucket G reviewer. The five buckets are shaped for application code; an animation, a build script, or a UI change can carry its main risk in a lens none of them names. Bucket G picks that lens itself.
 - **With an author brief:** add one Bucket F reviewer at either size. Buckets A–E stay diff-only, so the review keeps a layer that never sees the author's framing.
 
@@ -54,6 +54,8 @@ Preserve independent context at every size. If risk is unclear, use the broader 
 ## Step 3: Dispatch independent reviewers
 
 Give each reviewer a self-contained prompt and fresh context without the conversation that produced the code. Check exposed capacity first, counting Manager and other active agents. State the worker bound; launch only the reviewers that fit, wait for completion, and release slots when supported before the next batch. With four total slots and Manager active, at most three reviewers run together. For the tiny-diff path, combine the relevant bucket rules and project reading into one brief.
+
+Put the design rubric from the prompt templates before bucket bullets in briefs that cover design text. Assign design-only reviewers by material decisions and guarantees. Use code buckets for code in a mixed diff and keep project rules in scope.
 
 **Reviewer model tier.** Honor explicit user model choices and required quality floors; otherwise inherit the configured session model. Inspect actual model exposure. If a requested model or floor is unavailable, disclose the gap rather than silently substituting or inferring model quality from a name.
 
@@ -101,7 +103,7 @@ This rule is repeated inside each subagent prompt, but it also applies to the si
 
 **Grade against the change's goal.** A finding limited to another code path, a rare input, a small performance cost, or extra compatibility is 🟢 unless it breaks what the change sets out to do; security, auth, and data-loss findings keep their impact severity. Code, tests, guards, or options the goal does not need are a 🟢 finding whose fix is the smaller version. Apply this when you re-rank in Step 6, whatever label the reviewer gave; review loops otherwise grow a change one cheap-looking fix at a time.
 
-**Design documents and specs.** Design documents and specs: report a missing or wrong contract, a broken promise, a false claim, or a test that would pass with its feature missing. Rate requests for more test staging, and rare double-mishap cases that only cause a delay that recovers or a clean refusal, as 🟢; that detail belongs in the change that builds the feature. Security, auth and data-loss findings keep their impact severity. Apply this when you re-rank in Step 6 too.
+**Design documents and specs.** Apply the [design rubric](references/sub-reviewer-templates.md#design-rubric) when re-ranking.
 
 ## Step 6: Merge subagent findings and present
 
@@ -122,7 +124,7 @@ Scope: [scope hash prefix or git range] · Evidence: read-only | executed: [comm
 
 [Concrete description: what's wrong, what triggers it, what the impact is.]
 
-**Fix:** [Specific edit to make.]
+**Fix (if helpful):** [Smallest correction.]
 ```
 
 After the findings, include:

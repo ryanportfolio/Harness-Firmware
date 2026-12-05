@@ -60,8 +60,10 @@ Each is a leaf reviewer: no agents or review subprocesses of its own, no fixes o
 Reviewers never enter plan mode, write a plan, or wait for approval; a report that does is a
 failed review for that area: rerun it or report the area as uncovered.
 
+Put the design rubric below in each reviewer brief that covers design text, ahead of the code areas. For a design-only diff, assign lenses by material decisions and guarantees. For mixed diffs, use the code areas for the code and keep project rules in scope.
+
 For a small, low-risk change, use one independent reviewer. For broader work, cover all
-five areas, assigning reviewers or bounded batches according to actual available capacity:
+applicable areas, assigning reviewers or bounded batches according to actual available capacity:
 correctness/types; data flow/compatibility/failures; performance/security/observability;
 missing integration/cleanup; project-specific rules. With an author brief, at either size, add one
 intent reviewer: diff plus brief, checking whether the change achieves its stated goal on every path
@@ -148,12 +150,7 @@ severity. Report code, tests, guards, or options the goal does not need as lowes
 findings whose fix is the smaller version. Manager applies the same rule when ranking,
 whatever label a reviewer gave.
 
-Design documents and specs: report a missing or wrong contract, a broken promise, a false
-claim, or a test that would pass with its feature missing. Rate requests for more test
-staging, and rare double-mishap cases that only cause a delay that recovers or a clean
-refusal, as lowest severity; that detail belongs in the change that builds the feature.
-Security, auth and data-loss findings keep their impact severity. Manager applies this when
-ranking too.
+For design text, ask what implementers would have to guess and what goes wrong if they guess wrong. Report material design gaps, broken guarantees, false claims, and checks that could pass with the feature missing. Leave incidental build and test detail to implementation. Prefer cutting over-specified detail. Security, auth and data-loss findings keep their impact severity. Manager applies this when ranking too.
 
 Manager first sets aside findings whose `Scope:` differs from the run's scope hash or that sit
 on paths `--verify` reports as drifted; they need renewed review. Manager then deduplicates and

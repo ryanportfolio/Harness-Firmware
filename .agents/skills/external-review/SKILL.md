@@ -23,7 +23,7 @@ do not guess a base, widen to unrelated history, or review a different diff.
 
 ## Review areas
 
-Cover all five areas in this order within the one context:
+Apply the design rubric below to design text. For code, cover these areas:
 
 1. Correctness and types.
 2. Data flow, compatibility, and failure handling.
@@ -53,13 +53,7 @@ performance cost, or extra compatibility is P3 unless it breaks that goal; secur
 and data-loss findings keep their impact severity. Report code, tests, guards, or options the
 goal does not need as P3 findings whose fix is the smaller version.
 
-For designs and specs, review decisions that need settling before work starts.
-Explain what would go wrong if the design shipped as written. Leave build and test
-detail to the build unless it changes a design decision or protects a guarantee.
-Prefer cutting over-specified detail. Rate build detail and rare recoverable failures
-P3 when they have no material consequence for the design. Flag false claims and checks
-that would pass with the feature missing. Security, auth and data-loss findings keep
-their impact severity.
+For design text, ask what implementers would have to guess and what goes wrong if they guess wrong. Report material design gaps, broken guarantees, false claims, and checks that could pass with the feature missing. Leave incidental build and test detail to implementation. Prefer cutting over-specified detail. Security, auth and data-loss findings keep their impact severity.
 
 ## Hard limits
 

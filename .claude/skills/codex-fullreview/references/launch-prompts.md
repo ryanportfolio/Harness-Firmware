@@ -44,7 +44,7 @@ node "$RUNNER" --out "$RUN/codex" --role sol --sandbox read-only \
 - Explicit user model or effort: keep `--role sol` and add `--model <id>`, plus `--effort <e>` only when the user picks one, and put the same values in the prompt's `model` and `reasoning_effort`. The `--effort medium` planning option changes both.
 - Fallback Manager skill copy (SKILL.md Step 1): replace `.agents/skills/impartial-review/SKILL.md` in the prompt and in `--expect-read` with its absolute path.
 - Report: `$RUN/codex/last.md`. Evidence: `$RUN/codex/result.json` (`threadId`, `evidence.rollout`, `spawnCalls`, `expectedReads`, `diffReads`).
-- `--expect-diff` counts only the Manager's own `git diff BASE HEAD` reads (`diffReads`). Uncommitted scope: `--expect-diff "$HEAD_SHA"` (also sets `untrackedListed`). Commit scope: `"<base-sha> <head-sha>"`.
+- `--expect-diff` counts the Manager's matching tool-call text (`diffReads`). Inspect the corresponding results for successful full patch access. Uncommitted scope: `--expect-diff "$HEAD_SHA"` (also sets `untrackedListed`). Commit scope: `"<base-sha> <head-sha>"`.
 
 Each scope has its own complete prompt. Substitute the resolved SHAs and `$MODEL`; append only a focus the user requests:
 
