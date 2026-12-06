@@ -29,6 +29,7 @@ Apply the design rubric to proposed behavior and interface specs. Review applica
 2. Data flow, compatibility, and failure handling.
 3. Performance, security, and observability.
 4. Missing integration and cleanup: callers, config, docs, tests, and generated files the change should have touched.
+
 Project rules: check AGENTS.md and applicable shared product constraints. Claude-only session rules do not govern Codex.
 
 When the diff extracts repeated operations or changes a shared boundary, read

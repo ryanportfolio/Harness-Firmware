@@ -36,7 +36,7 @@ MANAGER_SKILL="$RUN/trusted/.agents/skills/impartial-review/SKILL.md"
 [ -s "$MANAGER_SKILL" ] || exit 1
 # write $RUN/brief.md first (SKILL.md Step 3), unless fully blind
 cat > "$RUN/prompt.md" <<EOF
-Read $MANAGER_SKILL completely and act as its Manager on the branch diff: base $BASE, head $HEAD_SHA. Read the diff with git diff $BASE $HEAD_SHA. Spawn fresh-context sub-reviewers with spawn_agent, fork_turns "none", model $MODEL, reasoning_effort high, as the skill directs; each is a leaf reviewer. Start no codex exec or other reviewer CLI process; if agent tools are missing, say so in the report. Author brief: $RUN/brief.md; give it only to the intent reviewer, as the skill directs; every other sub-reviewer gets the diff without it. No file edits, no Git writes, no publication. Verify the sub-reviewers' findings and write the final verified report. First line: Scope: base $BASE, head $HEAD_SHA. Second line: Sub-reviewers: <number spawned>.
+Read $MANAGER_SKILL completely and act as its Manager on the branch diff: base $BASE, head $HEAD_SHA. Read the full git diff $BASE $HEAD_SHA. If output is cut off, read the rest by path or in pages until the whole diff is covered. Spawn fresh-context sub-reviewers with spawn_agent, fork_turns "none", model $MODEL, reasoning_effort high, as the skill directs; each is a leaf reviewer. Start no codex exec or other reviewer CLI process; if agent tools are missing, say so in the report. Author brief: $RUN/brief.md; give it only to the intent reviewer, as the skill directs; every other sub-reviewer gets the diff without it. No file edits, no Git writes, no publication. Verify the sub-reviewers' findings and write the final verified report. First line: Scope: base $BASE, head $HEAD_SHA. Second line: Sub-reviewers: <number spawned>.
 EOF
 # Bash tool: run_in_background true; then poll $RUN/codex/status.json, read $RUN/codex/result.json
 node "$RUNNER" --out "$RUN/codex" --role sol --sandbox read-only \
@@ -52,7 +52,7 @@ node "$RUNNER" --out "$RUN/codex" --role sol --sandbox read-only \
 - Report: `$RUN/codex/last.md`. Evidence: `$RUN/codex/result.json` (`threadId`, `evidence.rollout`, `spawnCalls`, `expectedReads`, `diffReads`).
 - `--expect-diff` counts the Manager's matching tool-call text (`diffReads`). Inspect the corresponding results for successful full patch access. Uncommitted scope: `--expect-diff "$HEAD_SHA"` (also sets `untrackedListed`). Commit scope: `"<base-sha> <head-sha>"`.
 
-Each scope has its own complete prompt. Substitute the resolved SHAs and `$MODEL`; append any focus the user requests:
+Each scope has its own complete prompt. Substitute the resolved SHAs and `$MODEL`. In each prompt, tell the reviewer to read the rest by path or in pages if output is cut off. Append any focus the user requests:
 
 For each scope that includes design text, add: `Put the design rubric before code areas in leaf briefs. Assign material design decisions and guarantees. Leave incidental build and test detail to implementation. Keep applicable project rules in scope.`
 
