@@ -1,39 +1,32 @@
-# Gemini reviewer (Step 2, optional)
+# Gemini reviewer (Step 2, Codex lead only)
 
-Extra self-reviewer from another vendor → catches blind spots the Codex-family reviewers share. Optional: a machine without it skips quietly. It never errors, never asks, never blocks a merge.
+Optional cross-vendor reviewer. Missing → skip quietly. Never asks, never blocks a merge.
 
-Model slug lives only here: `gemini-4-neon-high`. Newer Gemini ships → change this one slug.
+Model slug: `gemini-4-neon-high`. Newer Gemini ships → change it in all 3 places in this file.
 
-## Gate
+## Gate + launch script
 
-From session's own shell, before launch, both must pass. Both touch agy's home folders and model service: sandbox blocks either → request escalation once; denied → `Gemini: skipped (sandbox)`, kept apart from the reasons below.
-
-```bash
-test -f ~/.claude/scripts/agy-run/agy-run.mjs
-"$LOCALAPPDATA/agy/bin/agy.exe" models 2>/dev/null | grep -q '^gemini-4-neon-high'
-```
-
-`agy models` is free, no usage. Either fails → no Gemini reviewer: report line `Gemini: skipped (<runner missing | agy missing or signed out | slug not listed>)`, continue with the other reviewers. No install hints, no follow-up question.
-
-## Brief
-
-- `<run>` = new folder outside repo: `mktemp -d "${TMPDIR:-/tmp}/merge-gemini-XXXXXXXX"`; `cygpath -w` → Windows path. Literal paths in every command.
-- Write `git diff <base>..<head> > <run>/diff.patch` (base = merge-base SHA, same as other reviewers).
-- `<run>/brief.md`: PR goal + scope rule, bug classes in priority order, earlier fixes, all areas listed as what to cover (whole diff, all lenses, not one area), same severity scale as other reviewers. Gemini is read-only: it reads `<run>\diff.patch` and repo files, runs nothing. So: no reproduction asked; return each finding with severity, file:line, reasoning, how to reproduce, suggested fix. Line 1 = model id its environment reports.
-
-## Launch
-
-Right after spawning the other reviewers, one shell command, 30 min cap, outside the sandbox under the same escalation as the gate (denied → `Gemini: skipped (sandbox)`). Fresh agy conversation (never `-c` / `--continue`).
+Write one `.sh` file with literal paths, run it with Git Bash (SKILL.md **Shell**), right after spawning the other reviewers. It touches agy's home folders and model service: sandbox blocks it → request escalation once; denied → `Gemini: skipped (sandbox)`. 30 min cap.
 
 ```bash
+test -f ~/.claude/scripts/agy-run/agy-run.mjs || { echo "GATE: runner missing"; exit 2; }
+models=$("$LOCALAPPDATA/agy/bin/agy.exe" models) || { echo "GATE: agy models failed (exit $?)"; exit 2; }
+[ -n "$models" ] || { echo "GATE: agy models returned nothing"; exit 2; }
+grep -q '^gemini-4-neon-high' <<< "$models" || { echo "GATE: slug not listed"; exit 2; }
 cd "<repo>" && node ~/.claude/scripts/agy-run/agy-run.mjs --out "<run>/gemini.md" --log "<run>/gemini.log" -- --model gemini-4-neon-high --print-timeout 0 --settings '{"permissions":{"allow":["read_file(*)"],"deny":["command(*)","read_url(*)","write_file(*)","edit_file(*)"]}}' -p="Read <run-windows-path>\brief.md and answer it as it asks." > "<run>/gemini.account.json"
 ```
 
-- Read-only by permission, not by brief: shell, URL fetch and file writes are denied (headless agy auto-denies anything not allowed; tested: `git status` → `Permission denied`). Gemini cannot change the checkout or send data anywhere except its own model service. It can still read any local file, so the diff and repo files it opens go to Google.
+- `GATE: runner missing` or `GATE: slug not listed` → `Gemini: skipped (<GATE line>)`. Any other `GATE:` line (agy failed or returned nothing) → `Gemini: failed (<GATE line and stderr>)`; still never blocks. No install hints, no follow-up question.
+- `agy models` is free. Fresh agy conversation every run (never `-c` / `--continue`).
+- `--settings` makes it read-only (shell, URL fetch and writes denied; tested). It can still read any local file, so the diff and repo files it opens go to Google.
 - Runner switches to the backup account on a 429 quota hit by itself (pre-approved). `gemini.account.json` `failover: true` → report "backup account".
+
+## Brief
+
+- `<run>` = new folder outside repo: `mktemp -d "${TMPDIR:-/tmp}/merge-gemini-XXXXXXXX"` (Git Bash); `cygpath -w` → Windows path.
+- Copy the Step 2 packet's `diff.patch` to `<run>/diff.patch`.
+- `<run>/brief.md`: PR goal + scope rule, bug classes in priority order, earlier fixes, whole diff and all lenses to cover, same severity scale as other reviewers. Gemini reads `<run>\diff.patch` and repo files, runs nothing: no reproduction asked; return each finding with severity, file:line, reasoning, how to reproduce, suggested fix. Line 1 = model id its environment reports.
 
 ## Result
 
-- Wait for its command to exit before triage.
-- Failed run (non-zero exit, empty `gemini.md`, line 1 not a Gemini id, timeout, untrusted-folder refusal) → no relaunch: report line `Gemini: failed (<reason from gemini.log>)`, continue. Never counts as clean, never blocks.
-- Findings → normal triage: session reproduces each one itself before fixing.
+Failed run (no `GATE:` line and non-zero exit, empty `gemini.md`, line 1 not a Gemini id, timeout, untrusted-folder refusal) → no relaunch: `Gemini: failed (<reason from gemini.log>)`, continue. Never counts as clean, never blocks.
