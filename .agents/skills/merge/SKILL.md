@@ -75,7 +75,7 @@ Record PR number, target, head SHA.
 
 The 3 agents share the lead's vendor: fresh context, not vendor independence.
 
-**Packet.** Before any launch, create `<repo>/.tmp/merge/<pr>-<head7>/`, then `git diff --output=<that folder>/diff.patch <base>..<head>` (UTF-8 from any shell). Base = `git merge-base origin/<target> <head>` SHA (not target tip: once target moves, a two-dot diff from tip shows target's new commits as PR reverts). Reviewers read the packet and run no git: subagents may not reach the worktree's git folder. Working tree stays at `<head>` while reviewers run; uncommitted edits to assigned files → give reviewers a clean worktree at `<head>` instead (never reset the user's edits).
+**Packet.** Before any launch, create `<repo>/.tmp/merge/<pr>-<head7>/`, then `git diff --output=<that folder>/diff.patch <base>..<head>` (UTF-8 from any shell). Base = `git merge-base origin/<target> <head>` SHA (not target tip: once target moves, a two-dot diff from tip shows target's new commits as PR reverts). Reviewers read the packet and run no git: subagents may not reach the worktree's git folder. Working tree stays at `<head>` while reviewers run; any uncommitted changes in the checkout → reviewers and the Gemini seat use a clean worktree at `<head>` instead (never reset the user's edits).
 
 **Areas.** Split change into 3 areas from what PR + session actually involve, little overlap; more concerns → group them. Tiny PR → split whole diff by lens: false success; common real inputs + error paths; docs vs code.
 
@@ -98,7 +98,7 @@ Codex lead: launch the Gemini seat right after (reference). Gate or run trouble 
 
 ## Step 3: Codex review
 
-Runs on the head Step 2 left, then on every head move before an Opus rerun (Step 4 **Reruns**). Follow `$codex-review` in full, scope = PR branch diff from `git merge-base origin/<target> <head>` to head (target = the PR's base, also when it isn't the default branch). Skip its present-to-user step: lead triages per Review rules. Fixed head goes to the next Opus round. Codex runs don't count toward the Opus rerun cap. Counts only with verified scope identity (per its evidence step); check before any Opus run. Unverified, fails after its retry, or can't start → stop before merging, report (no Codex = no merge).
+Runs on the head Step 2 left, then on every head move before an Opus rerun (Step 4 **Reruns**). Follow `$codex-review` in full, scope = PR branch diff from `git merge-base origin/<target> <head>` to head (target = the PR's base, also when it isn't the default branch). Pass those resolved base and head SHAs into its prompt and `--expect-diff`, overriding its default-branch scope, and count the run only if its verified scope matches them. Skip its present-to-user step: lead triages per Review rules. Fixed head goes to the next Opus round. Codex runs don't count toward the Opus rerun cap. Counts only with verified scope identity (per its evidence step); check before any Opus run. Unverified, fails after its retry, or can't start → stop before merging, report (no Codex = no merge).
 
 ## Step 4: Opus review loop
 
