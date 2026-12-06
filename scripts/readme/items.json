@@ -195,6 +195,11 @@
       "group": "specialist"
     },
     {
+      "name": "jeeves",
+      "label": "Jeeves",
+      "group": "specialist"
+    },
+    {
       "name": "arena",
       "label": "Arena",
       "group": "specialist"

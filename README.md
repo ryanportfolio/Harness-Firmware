@@ -4,7 +4,7 @@
 <source media="(max-width: 500px) and (prefers-color-scheme: dark)" srcset="assets/readme/boot-narrow-dark.svg">
 <source media="(max-width: 500px)" srcset="assets/readme/boot-narrow-light.svg">
 <source media="(prefers-color-scheme: dark)" srcset="assets/readme/boot-dark.svg">
-<img alt="Harness Firmware boots with 56 skills, 7 project-memory files, and 2 runtime boundaries ready." src="assets/readme/boot-light.svg" width="100%">
+<img alt="Harness Firmware boots with 57 skills, 7 project-memory files, and 2 runtime boundaries ready." src="assets/readme/boot-light.svg" width="100%">
 </picture>
 
 A repository starter for **Claude Code and Codex**. Harness Firmware gives both agents versioned instructions, durable project memory, reusable skills, and workflows for testing and independent review.
@@ -72,19 +72,19 @@ The dotted branch is separate: after human review, `sync-starter` can move a gen
 <source media="(max-width: 500px) and (prefers-color-scheme: dark)" srcset="assets/readme/runtime-narrow-dark.svg">
 <source media="(max-width: 500px)" srcset="assets/readme/runtime-narrow-light.svg">
 <source media="(prefers-color-scheme: dark)" srcset="assets/readme/runtime-dark.svg">
-<img alt="56 Claude Code skills and 51 Codex skills share project memory. Codex has 51 native workflows." src="assets/readme/runtime-light.svg" width="100%">
+<img alt="57 Claude Code skills and 52 Codex skills share project memory. Codex has 52 native workflows." src="assets/readme/runtime-light.svg" width="100%">
 </picture>
 
-**56 Claude Code skills · 51 Codex skills · 51 native Codex workflows**
+**57 Claude Code skills · 52 Codex skills · 52 native Codex workflows**
 
 - **Claude Code:** reads `CLAUDE.md`, `.claude/skills/`, and hooks for canonical playbooks and Claude-specific startup behavior.
 - **Codex:** reads `AGENTS.md` and `.agents/skills/` for standalone Codex workflows with explicit capability and safety boundaries; every Claude skill has a maintained native Codex version or is disabled for Codex. [Skill ownership and personal copies](docs/codex-skills.md) explains how they are maintained.
 
 Both runtimes read the committed project topics under `.claude/reference/`. Shared workflows live under `.claude/skills/`; standalone Codex workflows live under `.agents/skills/`.
 
-## 56 workflows, loaded when called
+## 57 workflows, loaded when called
 
-**8 core · 20 discipline · 28 specialist**
+**8 core · 20 discipline · 29 specialist**
 
 Only names and routing descriptions sit in the repository's generated skill index. Full workflow bodies stay on demand. The diagram's byte figures are a repository source-file estimate, not total runtime context; [the guide documents the measurement](GUIDE.md#measure-the-always-loaded-layer).
 
@@ -95,13 +95,13 @@ Only names and routing descriptions sit in the repository's generated skill inde
 <source media="(max-width: 500px) and (prefers-color-scheme: dark)" srcset="assets/readme/skills-narrow-dark.svg">
 <source media="(max-width: 500px)" srcset="assets/readme/skills-narrow-light.svg">
 <source media="(prefers-color-scheme: dark)" srcset="assets/readme/skills-dark.svg">
-<img alt="A memory map of 56 on-demand workflows grouped into 8 core, 20 discipline, and 28 specialist skills." src="assets/readme/skills-light.svg" width="100%">
+<img alt="A memory map of 57 on-demand workflows grouped into 8 core, 20 discipline, and 29 specialist skills." src="assets/readme/skills-light.svg" width="100%">
 </picture>
 
 </details>
 
 <details>
-<summary><strong>Click to browse all 56 skills</strong></summary>
+<summary><strong>Click to browse all 57 skills</strong></summary>
 
 <!-- skill-list:start -->
 ### core workflows · 8
@@ -129,16 +129,16 @@ Only names and routing descriptions sit in the repository's generated skill inde
 - [`long-horizon-lite`](.claude/skills/long-horizon-lite/SKILL.md) · long-horizon, lighter: fresh executor per step, parallel where safe, a branch + merge per round as baseline, Codex audits in groups (one Sol run per 3 merged rounds, one Astra run at the end of each major section). Use: /long-horizon-lite. Needs Codex, a Git repo, results a commit can hold; an audit before every next step → long-horizon.
 - [`long-horizon-workflows`](.claude/skills/long-horizon-workflows/SKILL.md) · Long-horizon rounds via Workflow tool: 1 script per batch, fresh baseline, candidate executors, blind pick, independent judges each round, schema verdicts, run journal. Use: /long-horizon-workflows, big task in Workflow-audited rounds. Claude Code only.
 - [`babysit-ci`](.claude/skills/babysit-ci/SKILL.md) · Watch PR checks, fix failures. Use: /babysit-ci, 'watch CI', 'fix CI', 'get checks green', PR with failing or pending checks. Not a bare merge request.
-- [`codex-review`](.claude/skills/codex-review/SKILL.md) · Cross-vendor second opinion: Codex CLI (codex exec review, gpt-6.2-sol, high) over PR, branch, commit, or uncommitted diff, then each finding verified. Use: /codex-review, 'have Codex/Sol review this'.
-- [`astra-review`](.claude/skills/astra-review/SKILL.md) · Cross-vendor review on gpt-6.2-astra, medium. Same CLI lifecycle as codex-review. Use: /astra-review, 'have Astra review this'.
-- [`codex-fullreview`](.claude/skills/codex-fullreview/SKILL.md) · Full multi-agent Codex review: codex exec runs impartial-review as Manager with fresh sub-reviewers (gpt-6.2-sol, high), then each finding verified. Use: /codex-fullreview, 'full Codex review with sub-reviewers'.
-- [`astra-fullreview`](.claude/skills/astra-fullreview/SKILL.md) · Full multi-agent Codex review on gpt-6.2-astra, medium. Same lifecycle as codex-fullreview. Use: /astra-fullreview, 'full Astra review with sub-reviewers'.
-- [`merge`](.claude/skills/merge/SKILL.md) · Merge PRs: 4 fresh-context self-reviewers + fixes, then Codex loop: /codex-fullreview, fix, /codex-review reruns (3 max) until clean, then CI + squash-merge. Only when user types /merge; then every session PR goes through it + merges.
+- [`codex-review`](.claude/skills/codex-review/SKILL.md) · Cross-vendor second opinion: Codex CLI review mode (newest Sol, high) through the shared codex-run runner over PR, branch, commit, or uncommitted diff, then each finding verified. Use: /codex-review, 'have Codex/Sol review this'.
+- [`astra-review`](.claude/skills/astra-review/SKILL.md) · Cross-vendor review on newest Astra (codex-run role astra, medium). Same lifecycle as codex-review. Use: /astra-review, 'have Astra review this'.
+- [`codex-fullreview`](.claude/skills/codex-fullreview/SKILL.md) · Full multi-agent Codex review: Codex (via the codex-run runner, role sol = newest Sol, high) runs impartial-review as Manager with fresh sub-reviewers, then each finding verified. Use: /codex-fullreview, 'full Codex review with sub-reviewers'.
+- [`astra-fullreview`](.claude/skills/astra-fullreview/SKILL.md) · Full multi-agent Codex review on newest Astra (codex-run role astra, medium). Same lifecycle as codex-fullreview. Use: /astra-fullreview, 'full Astra review with sub-reviewers'.
+- [`merge`](.claude/skills/merge/SKILL.md) · Merge PRs: 4 fresh-context Opus self-reviewers + optional Gemini reviewer + fixes, then Codex loop: /codex-fullreview, fix, /codex-review reruns (3 max) until clean, then CI + squash-merge. Only when user types /merge; then every session PR goes through it + merges.
 - [`claude-review`](.claude/skills/claude-review/SKILL.md) · /claude-review, Claude or Fable asked to review Codex-written code, or cross-vendor review via Claude CLI.
 - [`dare`](.claude/skills/dare/SKILL.md) · /dare, first principles, questioning the problem: 4 fresh stages decompose, audit, recombine, test; immutable goals + constraints kept.
 - [`gauntlet`](.claude/skills/gauntlet/SKILL.md) · Only on explicit /gauntlet: draft → dare → final draft → why → rewrite → arena → commit, stop for /merge. Skills fully; other artifacts need declared apply method + real check.
 
-### specialist tools · 28
+### specialist tools · 29
 
 - [`fable-mode`](.claude/skills/fable-mode/SKILL.md) · Hard multi-step work, uncertain diagnoses, repeated failures, 'did it work/is it fixed/prove it', or tasks needing careful verification + handoff. Skip routine changes.
 - [`wow-loop`](.claude/skills/wow-loop/SKILL.md) · Evidence-gated review + repair loop, one deliverable or set of like items. Use: /wow-loop, wow factor, 'dial it to 11', target score ('get it to 8/10', 'bring everything under 6 up to 6+'), substantial visual work (3D, animation, UI, rendered docs) needing reference fidelity or repeated correction. Skip routine cosmetic edits + talk about the skill itself.
@@ -151,7 +151,8 @@ Only names and routing descriptions sit in the repository's generated skill inde
 - [`motion-design`](.claude/skills/motion-design/SKILL.md) · Animation that must read + feel right: explainers, promos, trailers, hero/UI motion, landing-page effects, generated scroll films, 3D embeds, component transitions + gestures, UI card loops, kinetic type, WebGL particles, janky animation. Not static layout.
 - [`wow-animation`](.claude/skills/wow-animation/SKILL.md) · Use when the user runs `/wow-animation <subject> [notes]`, or asks to start a new shareable promo, explainer or trailer animation for a website, game, app or feature. Kickoff and orchestration only; the craft lives in motion-design.
 - [`product-walkthrough`](.claude/skills/product-walkthrough/SKILL.md) · Product tour replaying real screens (product CSS + markup), guide cursor acts; embed or MP4. Use: /product-walkthrough, onboarding tours. Finding friction → user-walk.
-- [`codex-image-gen`](.claude/skills/codex-image-gen/SKILL.md) · Image asset needed (icon, sprite, texture, splash, logo, marketing art, illustration) → Codex image_gen via codex exec. Use: 'generate an image', 'make an icon', 'use gpt-image / my Codex sub', placeholder → real art.
+- [`codex-image-gen`](.claude/skills/codex-image-gen/SKILL.md) · Image asset needed (icon, sprite, texture, splash, logo, marketing art, illustration) → Codex image_gen via the shared codex-run runner. Use: 'generate an image', 'make an icon', 'use gpt-image / my Codex sub', placeholder → real art.
+- [`jeeves`](.claude/skills/jeeves/SKILL.md) · Run /jeeves explicitly for seven fresh answers from Claude, Codex, and Gemini. Compare a question or proposed plan, verify claims, and suggest cuts and fixes.
 - [`arena`](.claude/skills/arena/SKILL.md) · Parallel attempts at one task, blind judging, best ideas grafted onto strongest. Use: /arena, 'try a few approaches', 'build me options', bakeoffs, competing versions, stalled long-horizon or wow-loop step.
 - [`lab`](.claude/skills/lab/SKILL.md) · Explicit ask to lab or prototype a visual, UI, motion, or game-feel element with live tuning before production.
 - [`advocate`](.claude/skills/advocate/SKILL.md) · Only on explicit /advocate: challenge a just-made change before it lands. Never from natural-language requests.

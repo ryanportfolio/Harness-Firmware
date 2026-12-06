@@ -1,7 +1,7 @@
 import {spawn, spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {closeSync, existsSync, openSync, readFileSync, readdirSync, realpathSync, writeFileSync} from 'node:fs';
-import {isAbsolute, relative, resolve, sep} from 'node:path';
+import {closeSync, existsSync, openSync, readFileSync, readdirSync, realpathSync, statSync, writeFileSync} from 'node:fs';
+import {delimiter, isAbsolute, relative, resolve, sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {parseArgs} from 'node:util';
 
@@ -30,18 +30,36 @@ function hash(text) {
   return createHash('sha256').update(text).digest('hex');
 }
 
+function inside(root, path) {
+  const local = relative(root, path);
+  return !isAbsolute(local) && local !== '..' && !local.startsWith('..' + sep);
+}
+
+// Ignore the checkout and relative PATH entries even during preflight.
+function executable(name, cwd) {
+  const suffix = process.platform === 'win32' ? '.exe' : '';
+  for (const dir of (process.env.PATH ?? '').split(delimiter)) {
+    if (!isAbsolute(dir) || inside(cwd, dir)) continue;
+    try {
+      const file = realpathSync(resolve(dir, name + suffix));
+      if (!inside(cwd, file) && statSync(file).isFile()) return file;
+    } catch { /* Continue to the next PATH entry. */ }
+  }
+  throw new Error(name + ' executable was not found outside the checkout on PATH.');
+}
+
 function probe(command, args, cwd) {
   return spawnSync(command, args, {cwd, encoding: 'utf8', windowsHide: true, timeout: 30_000});
 }
 
-function preflight(vendor, selected, cwd) {
+function preflight(vendor, selected, cwd, command) {
   if (vendor === 'codex') {
     const result = probe(process.execPath, [runner, '--preflight'], cwd);
     if (result.status !== 0) throw new Error('Codex runner is unavailable. Run its --preflight for details.');
     return;
   }
   if (vendor === 'agy') {
-    const catalog = probe('agy', ['models'], cwd);
+    const catalog = probe(command, ['models'], cwd);
     if (catalog.status !== 0) throw new Error('Antigravity catalog is unavailable. Check agy models.');
     const slugs = new Set(catalog.stdout.split(/\r?\n/).map(line => line.trim().split(/\s+/)[0]));
     const missing = selected.filter(([, seat]) => seat.vendor === 'agy' && !slugs.has(seat.model));
@@ -51,11 +69,11 @@ function preflight(vendor, selected, cwd) {
   const overrides = Object.keys(process.env).filter(name =>
     /^(ANTHROPIC_|CLAUDE_CODE_(OAUTH|USE_|EFFORT_LEVEL)|FALLBACK_FOR_ALL_PRIMARY_MODELS$)/i.test(name));
   if (overrides.length) throw new Error('Claude provider/model override present: ' + overrides.join(', '));
-  const help = probe('claude', ['-p', '--help'], cwd);
+  const help = probe(command, ['-p', '--help'], cwd);
   if (help.status !== 0 || claudeFlags.some(flag => flag.startsWith('--') && !help.stdout.includes(flag))) {
     throw new Error('Claude CLI does not support the required restricted print options.');
   }
-  const result = probe('claude', ['auth', 'status'], cwd);
+  const result = probe(command, ['auth', 'status'], cwd);
   let auth;
   try { auth = JSON.parse(result.stdout); } catch { /* Require structured auth evidence below. */ }
   if (result.status !== 0 || auth?.loggedIn !== true || auth.authMethod !== 'claude.ai' ||
@@ -78,44 +96,49 @@ function verifiedClaudeAnswer(output, model) {
   return result.result;
 }
 
-async function runSeat(name, seat, cwd, run, briefPath, brief) {
+async function runSeat(name, seat, cwd, run, briefPath, brief, command) {
   const output = resolve(run, name + '.out');
   const log = resolve(run, name + '.err');
-  let command;
   let args;
   if (seat.vendor === 'codex') {
-    command = process.execPath;
     args = [runner, '--out', resolve(run, name), '--role', name, '--sandbox', 'read-only',
       '--timeout-min', '60', '--cd', cwd, '--label', 'jeeves ' + name, '--prompt-file', briefPath];
   } else if (seat.vendor === 'claude') {
-    command = 'claude';
     args = ['-p', '--model', seat.model, '--effort', seat.effort, ...claudeFlags];
   } else {
-    command = 'agy';
     const prompt = 'Read "' + briefPath + '" and answer it. Open no other file in its folder.';
     args = ['--model', seat.model, '--settings', agySettings, '--disable-slash-commands', '-p=' + prompt];
   }
 
   const out = openSync(output, 'wx');
-  const err = openSync(log, 'wx');
+  let err;
+  let exit;
   try {
-    await new Promise((done, fail) => {
+    err = openSync(log, 'wx');
+    exit = await new Promise((done, fail) => {
       const input = seat.vendor === 'claude' ? 'pipe' : 'ignore';
       const child = spawn(command, args, {cwd, windowsHide: true, stdio: [input, out, err]});
+      if (child.pid) console.log(name + ': started (PID ' + child.pid + ')');
       child.once('error', fail);
-      child.once('close', (code, signal) => code === 0 ? done() : fail(new Error('Exit ' + (signal ?? code))));
+      child.once('close', (code, signal) => done({code, signal}));
       child.stdin?.on('error', fail);
       child.stdin?.end(brief);
     });
   } finally {
     closeSync(out);
-    closeSync(err);
+    if (err !== undefined) closeSync(err);
   }
 
   if (seat.vendor === 'codex') {
-    const result = JSON.parse(readFileSync(resolve(run, name, 'result.json'), 'utf8'));
-    if (!result.ok) throw new Error(result.reason ?? 'Codex result failed validation.');
+    const resultPath = resolve(run, name, 'result.json');
+    if (existsSync(resultPath)) {
+      const result = JSON.parse(readFileSync(resultPath, 'utf8'));
+      if (!result.ok) throw new Error(result.reason ?? 'Codex result failed validation.');
+      if (exit.code === 0) return;
+    }
+    throw new Error(exit.code === 0 ? 'Codex result.json missing.' : 'Exit ' + (exit.signal ?? exit.code));
   } else {
+    if (exit.code !== 0) throw new Error('Exit ' + (exit.signal ?? exit.code));
     const raw = readFileSync(output, 'utf8');
     const answer = seat.vendor === 'claude' ? verifiedClaudeAnswer(raw, seat.model) : raw;
     if (!answer.trim()) throw new Error('Empty answer.');
@@ -131,7 +154,7 @@ async function main() {
     throw new Error('Usage: node jeeves-run.mjs --dir <checkout> [--preflight | --run <folder>] [--only <seat,...>]');
   }
   const cwd = realpathSync(values.dir);
-  const git = probe('git', ['rev-parse', '--show-toplevel'], cwd);
+  const git = probe(executable('git', cwd), ['rev-parse', '--show-toplevel'], cwd);
   if (git.status !== 0 || realpathSync(git.stdout.trim()) !== cwd) throw new Error('--dir must be the checkout root.');
   const requested = values.only?.split(',') ?? Object.keys(seats);
   if (requested.some(name => !Object.hasOwn(seats, name)) || new Set(requested).size !== requested.length) {
@@ -143,8 +166,7 @@ async function main() {
   let briefPath;
   if (!values.preflight) {
     run = realpathSync(values.run);
-    const path = relative(cwd, run);
-    if (!isAbsolute(path) && path !== '..' && !path.startsWith('..' + sep)) {
+    if (inside(cwd, run)) {
       throw new Error('Use a run folder outside the checkout.');
     }
     briefPath = resolve(run, 'brief.md');
@@ -155,9 +177,13 @@ async function main() {
     if (!brief.trim()) throw new Error('brief.md is empty.');
   }
   const blocked = [];
+  const commands = new Map();
   for (const vendor of new Set(selected.map(([, seat]) => seat.vendor))) {
-    try { preflight(vendor, selected, cwd); }
-    catch (error) { blocked.push(vendor + ': ' + error.message); }
+    try {
+      const command = vendor === 'codex' ? process.execPath : executable(vendor, cwd);
+      preflight(vendor, selected, cwd, command);
+      commands.set(vendor, command);
+    } catch (error) { blocked.push(vendor + ': ' + error.message); }
   }
   if (blocked.length) throw new Error(blocked.join('\n'));
   console.log(JSON.stringify(Object.fromEntries(selected), null, 2));
@@ -169,7 +195,7 @@ async function main() {
   }, null, 2), {flag: 'wx'});
   const states = await Promise.all(selected.map(async ([name, seat]) => {
     try {
-      await runSeat(name, seat, cwd, run, briefPath, brief);
+      await runSeat(name, seat, cwd, run, briefPath, brief, commands.get(seat.vendor));
       console.log(name + ': completed');
       return [name, {completed: true}];
     } catch (error) {
