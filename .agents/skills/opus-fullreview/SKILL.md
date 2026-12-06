@@ -28,13 +28,13 @@ Use the scope named in the invocation input; otherwise prefer uncommitted work, 
 
 ## 3. Launch the review
 
-Set `$CHECKOUT` to the absolute path selected in Step 2. Create an absolute `$RUN` at `.tmp/opus-fullreview-*` inside `$CHECKOUT` and exclude it from review scope. Generate a UUID for the Claude session. Record the run ID, absolute checkout path (`$CHECKOUT`), resolved base and head SHAs (plus diff identities and untracked path and content hashes for uncommitted work, or the clean checkout check otherwise), CLI version, session UUID, command, requested model and effort, whether a brief was supplied and its hash, and start time.
+Set `$CHECKOUT` to the absolute path selected in Step 2. Create an absolute `$RUN` at `.tmp/opus-fullreview-*` inside `$CHECKOUT` and exclude it from review scope. Generate a UUID for the Claude session. Record the run ID, absolute checkout path (`$CHECKOUT`), resolved base and head SHAs, a pre-run workspace/git fingerprint (`HEAD`, `git status --porcelain`, and staged/unstaged/untracked hashes excluding `$RUN` for every scope so Step 4 can confirm nothing was mutated), CLI version, session UUID, command, requested model and effort, whether a brief was supplied and its hash, and start time.
 
 **Author brief.** By default write `$RUN/brief.md`. Its first line is exactly `Author brief <run directory name>`, a marker Step 4 uses to confirm which sub-reviewers received it. The rest is facts only: the goal in one or two sentences, the files or behaviors most likely to break, related work in flight (other PRs, merge order), and checks already run with their results. No verdicts or opinions. Skip it when the user asks for a fully blind review; the run then has no intent reviewer.
 
 Disable Claude CLI's internal background-task wait ceiling for the review child by setting `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0` in its environment. Otherwise print mode can terminate unfinished Agent tasks after 600 seconds and still exit 0 with only a progress message. Apply this to the spawned child, not machine-wide settings.
 
-Prepare an exact-scope patch outside the diff before launch. For uncommitted work, provide the snapshot inventory and untracked file copies too. If the Manager skill or its resources differ across the reviewed revisions or working copies, copy the whole skill folder from the freshly fetched default branch. If no trusted copy exists, stop. Record the absolute skill path and source revision in the manifest. Name the actual skill and patch paths in the prompt. Use `bypassPermissions` with `--safe-mode`, `--setting-sources ""`, and only file-read and Agent tools. Plan mode cannot dispatch general-purpose reviewers, and `--restricted` refuses `bypassPermissions`.
+Prepare an exact-scope patch outside the diff before launch. For uncommitted work, provide the snapshot inventory and untracked file copies too. If the Manager skill or its resources differ across the reviewed revisions or working copies, copy the whole skill folder from the freshly fetched default branch. If no trusted copy exists, stop. Record the absolute skill path and source revision in the manifest. Name the actual skill and patch paths in the prompt. Use `bypassPermissions` with `--safe-mode`, `--setting-sources=`, and only file-read and Agent tools. Plan mode cannot dispatch general-purpose reviewers, and `--restricted` refuses `bypassPermissions`.
 
 Prompt, for a branch diff (adapt the scope sentence for a commit or uncommitted work as in Step 2):
 
@@ -45,14 +45,14 @@ Drop the author-brief sentence for a fully blind review. Write the prompt to `$R
 ```bash
 cd -- "$CHECKOUT" || exit 1
 CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0 claude -p --model opus --effort high --session-id "$SESSION" \
-  --permission-mode bypassPermissions --safe-mode --setting-sources "" \
+  --permission-mode bypassPermissions --safe-mode --setting-sources= \
   --permission-prompts none --tools "Read,Glob,Grep,Agent" \
   --disable-slash-commands --strict-mcp-config \
   --no-chrome --output-format json \
   < "$RUN/prompt.txt" > "$RUN/result.json" 2> "$RUN/run.log"
 ```
 
-On Windows, set the child's working directory to `$CHECKOUT`, pipe the prompt through stdin and redirect output to the run files. Scope `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS` to the child. Keep slash commands and MCP disabled and preserve session transcripts for Step 4. `--safe-mode` and `--setting-sources ""` disable customizations and ignore user, project, and local model settings without `--restricted` (which refuses `bypassPermissions`). Name the sub-reviewer model in the prompt.
+On Windows, set the child's working directory to `$CHECKOUT`, pipe the prompt through stdin and redirect output to the run files. Scope `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS` to the child. Keep slash commands and MCP disabled and preserve session transcripts for Step 4. `--safe-mode` and single-token `--setting-sources=` disable customizations and ignore user, project, and local model settings across POSIX, PowerShell, and Node launchers without `--restricted` (which refuses `bypassPermissions`). Name the sub-reviewer model in the prompt. Because `bypassPermissions` removes CLI-enforced path confinement, run only against trusted repositories (or inside an isolated workspace) and verify the Step 4 pre/post workspace fingerprint.
 
 Run it in the background and poll its process, logs and session transcripts with bounded waits; a full review takes longer than `claude-review`. Inspect new records in the Manager and sub-reviewer JSONL files from Step 4 for tool activity, completed results, errors or blocked input. Final JSON output and stderr may stay empty during normal work; reasoning can also leave transcripts unchanged. Bounded polling is not a review deadline. Let the review run as long as needed unless the user requests a cutoff. Elapsed time or quiet files alone do not prove a stall. On an explicit terminal failure or a demonstrated deadlock, stop only this process, keep partial output, and report the failed attempt. If input is required, ask the user; do not turn inactivity into an automatic stop.
 
@@ -82,7 +82,7 @@ Order confirmed findings as BLOCKING, SHOULD-FIX, then NITPICK, each with `path:
 
 | Mistake | Required response |
 |---|---|
-| `--permission-mode plan` or `--restricted` with `bypassPermissions` | Use `--permission-mode bypassPermissions --safe-mode --setting-sources ""`; `plan` blocks `general-purpose` sub-reviewers and `--restricted` refuses `bypassPermissions` |
+| `--permission-mode plan` or `--restricted` with `bypassPermissions` | Use `--permission-mode bypassPermissions --safe-mode --setting-sources=`; `plan` blocks `general-purpose` sub-reviewers and `--restricted` refuses `bypassPermissions` |
 | API or provider variable present | Stop before inference |
 | `--no-session-persistence` or `--bare` | Evidence or subscription auth is lost; do not use them |
 | Invoking impartial-review as a skill | Skills are disabled on purpose; the Manager reads the file |
