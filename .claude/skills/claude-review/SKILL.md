@@ -40,8 +40,9 @@ Run from the repository root, adapting quoting to the active shell:
 
 ```bash
 claude -p --model fable --effort high \
-  --permission-mode plan --permission-prompts none --restricted \
-  --tools "Read,Glob,Grep,Bash" --disable-slash-commands --strict-mcp-config \
+  --permission-mode bypassPermissions --safe-mode --setting-sources "" \
+  --permission-prompts none --tools "Read,Glob,Grep,Bash" \
+  --disable-slash-commands --strict-mcp-config \
   --no-session-persistence --no-chrome --output-format text \
   "<review prompt with exact scope>" > "$RUN/report.md" 2> "$RUN/run.log"
 ```
