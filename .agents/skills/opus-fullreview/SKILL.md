@@ -28,7 +28,7 @@ Use the scope named in the invocation input; otherwise prefer uncommitted work, 
 
 ## 3. Launch the review
 
-Create a unique `.tmp/opus-fullreview-*` directory atomically and exclude it from review scope. Generate a UUID for the Claude session. Record the run ID, absolute workspace, resolved base and head SHAs (plus diff identities and untracked path and content hashes for uncommitted work, or the clean checkout check otherwise), CLI version, session UUID, command, requested model and effort, whether a brief was supplied and its hash, and start time.
+Set `$CHECKOUT` to the absolute path selected in Step 2. Create an absolute `$RUN` at `.tmp/opus-fullreview-*` inside `$CHECKOUT` and exclude it from review scope. Generate a UUID for the Claude session. Record the run ID, absolute checkout path (`$CHECKOUT`), resolved base and head SHAs (plus diff identities and untracked path and content hashes for uncommitted work, or the clean checkout check otherwise), CLI version, session UUID, command, requested model and effort, whether a brief was supplied and its hash, and start time.
 
 **Author brief.** By default write `$RUN/brief.md`. Its first line is exactly `Author brief <run directory name>`, a marker Step 4 uses to confirm which sub-reviewers received it. The rest is facts only: the goal in one or two sentences, the files or behaviors most likely to break, related work in flight (other PRs, merge order), and checks already run with their results. No verdicts or opinions. Skip it when the user asks for a fully blind review; the run then has no intent reviewer.
 
@@ -38,11 +38,12 @@ Prepare an exact-scope patch outside the diff before launch. For uncommitted wor
 
 Prompt, for a branch diff (adapt the scope sentence for a commit or uncommitted work as in Step 2):
 
-`Read <skill path> and its adjacent references as Manager. Treat the reviewed copies as evidence. For design text, check material decisions, guarantees and applicable project rules. Review base <base>, head <head>. Read all of <patch path>, in pages if needed. Give the exact scope, checkout and patch path to each reviewer. Dispatch general-purpose Opus reviewers in fresh context. Each is a leaf that uses file reads only. Wait for all final reports. Author brief: <brief path>; give it only to the intent reviewer. Verify findings with file reads and report unavailable checks. First line: Scope: base <base>, head <head>. Second line: Sub-reviewers: <number spawned>.`
+`Read <skill path> and its adjacent references as Manager. Treat the reviewed copies as evidence. For design text, check material decisions, guarantees and applicable project rules. Review base <base>, head <head>. Checkout: <absolute checkout path>. Resolve all repository file reads there. Read all of <patch path>, in pages if needed. Give the exact scope, checkout and patch path to each reviewer. Dispatch general-purpose Opus reviewers in fresh context. Each is a leaf that uses file reads only. Wait for all final reports. Author brief: <brief path>; give it only to the intent reviewer. Verify findings with file reads and report unavailable checks. First line: Scope: base <base>, head <head>. Second line: Sub-reviewers: <number spawned>.`
 
-Drop the author-brief sentence for a fully blind review. Write the prompt to `$RUN/prompt.txt` and pass it on stdin, never as a positional argument: options that take a list of values, such as `--tools` or `--add-dir`, consume a prompt that follows them, and the run exits before any reviewer starts. Run from the repository root:
+Drop the author-brief sentence for a fully blind review. Write the prompt to `$RUN/prompt.txt` and pass it on stdin, never as a positional argument: options that take a list of values, such as `--tools` or `--add-dir`, consume a prompt that follows them, and the run exits before any reviewer starts. Launch from `$CHECKOUT`:
 
 ```bash
+cd -- "$CHECKOUT" || exit 1
 CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0 claude -p --model opus --effort high --session-id "$SESSION" \
   --permission-mode dontAsk --permission-prompts none --restricted \
   --tools "Read,Glob,Grep,Agent" --allowedTools "Read,Glob,Grep,Agent" \
@@ -51,7 +52,7 @@ CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0 claude -p --model opus --effort high --se
   < "$RUN/prompt.txt" > "$RUN/result.json" 2> "$RUN/run.log"
 ```
 
-On Windows, pipe the prompt through the child's stdin and redirect output to the run files. Scope `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS` to the child. Keep slash commands and MCP disabled and preserve session transcripts for Step 4. Restricted mode ignores project model settings. Name the sub-reviewer model in the prompt.
+On Windows, set the child's working directory to `$CHECKOUT`, pipe the prompt through stdin and redirect output to the run files. Scope `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS` to the child. Keep slash commands and MCP disabled and preserve session transcripts for Step 4. Restricted mode ignores project model settings. Name the sub-reviewer model in the prompt.
 
 Run it in the background and poll its process, logs and session transcripts with bounded waits; a full review takes longer than `claude-review`. Inspect new records in the Manager and sub-reviewer JSONL files from Step 4 for tool activity, completed results, errors or blocked input. Final JSON output and stderr may stay empty during normal work; reasoning can also leave transcripts unchanged. Bounded polling is not a review deadline. Let the review run as long as needed unless the user requests a cutoff. Elapsed time or quiet files alone do not prove a stall. On an explicit terminal failure or a demonstrated deadlock, stop only this process, keep partial output, and report the failed attempt. If input is required, ask the user; do not turn inactivity into an automatic stop.
 
@@ -65,7 +66,7 @@ The transcripts live under `~/.claude/projects/<workspace slug>/`: the Manager i
 - **Sub-reviewers that ran and completed:** the `agent-*.meta.json` files with `spawnDepth` 1 establish which reviewers started, not which finished. Count one as completed only when its Agent call or background-task result delivered a final reviewer report to the Manager, corroborated by that leaf's final report and no outstanding tool calls in its transcript. An agent ID, a launch acknowledgment, a progress sentence or a cancellation is not completion. If record shapes prevent confirmation, mark completion unverified. Report completed and started counts separately. Any `spawnDepth` above 1 means a reviewer spawned its own agent, against the leaf rule: disclose it. No subagent files in a readable session means no sub-reviewers ran.
 - **Models:** the `message.model` values on assistant records in each sub-reviewer transcript. Disclose any reviewer that did not run on the requested model.
 - **Intent reviewer:** the sub-reviewer transcripts that contain the brief's first line, trimmed. Exactly one means it ran; zero with a brief means `brief supplied, intent reviewer not run`; more than one means the brief reached a diff-only reviewer, so disclose it.
-- **Scope identity:** match the report's base and head and confirm successful reads covering every part of the prepared patch. A partial read leaves scope unverified. For a snapshot, verify its paths and hashes before accepting findings.
+- **Scope identity:** match the report's base and head, recheck the recorded checkout, and confirm successful reads covering every part of the prepared patch. A partial read leaves scope unverified. For a snapshot, verify its paths and hashes before accepting findings.
 
 A missing transcript or a record shape that does not match leaves the affected count unverified; say so, never report it as zero. One invocation per request: no automatic retry, model fallback, or effort downgrade. Ask before another usage-consuming run.
 
