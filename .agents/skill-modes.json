@@ -29,6 +29,7 @@
     "forge-repo-ui-skill": "native",
     "handoff-audit": "native",
     "impartial-review": "native",
+    "jeeves": "native",
     "init-project": "native",
     "lab": "native",
     "long-horizon": "native",
