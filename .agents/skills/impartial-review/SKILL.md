@@ -137,8 +137,8 @@ it resolves uncertainty. Match project rules to what they govern: AGENTS.md gove
 shared product constraints remain relevant regardless of author. Do not import Claude-only
 session policies as Codex obligations.
 
-For each finding include location, concrete trigger, consequence, evidence, proposed fix,
-severity, and confidence, plus three lines: `Scope:` (the first 12 characters of the scope
+For each finding include location, trigger, consequence, evidence, severity and confidence.
+Suggest a fix when useful. Include three lines: `Scope:` (the first 12 characters of the scope
 hash, or the git range), `Evidence: read-only` or `Evidence: executed` with each command and
 its result, and `Files read:` with absolute paths. Keep severity separate from confidence. Missing access means a
 check was unavailable, not that code passed. Report credible uncertain findings with their

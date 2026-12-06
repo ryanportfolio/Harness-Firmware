@@ -23,14 +23,13 @@ do not guess a base, widen to unrelated history, or review a different diff.
 
 ## Review areas
 
-Apply the design rubric below to design text. For code, cover these areas:
+Apply the design rubric to proposed behavior and interface specs. Review applicable project rules in every diff. For code, cover these areas:
 
 1. Correctness and types.
 2. Data flow, compatibility, and failure handling.
 3. Performance, security, and observability.
 4. Missing integration and cleanup: callers, config, docs, tests, and generated files the change should have touched.
-5. Project-specific rules. AGENTS.md governs Codex; shared product constraints apply
-   regardless of author. Do not import Claude-only session policies as Codex obligations.
+Project rules: follow AGENTS.md and applicable shared product constraints.
 
 When the diff extracts repeated operations or changes a shared boundary, read
 [selective shared-code refactoring](references/shared-code-refactoring.md) and apply its

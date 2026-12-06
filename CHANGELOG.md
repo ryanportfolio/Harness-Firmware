@@ -329,6 +329,10 @@ condensed.
 
 ### Changed
 
+- Design reviews focus on decisions and guarantees from the first pass.
+  Codex review reports verify patch access, and Opus full review can dispatch
+  read-only reviewers.
+
 - `init-project` (Claude and Codex) now settles what a project is with six
   questions: what it is, who it is for, what it is not, what done looks like,
   the smallest version that proves it, and the unbuilt features wanted. It
