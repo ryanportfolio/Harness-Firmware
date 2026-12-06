@@ -34,21 +34,24 @@ Create a unique `.tmp/opus-fullreview-*` directory atomically and exclude it fro
 
 Disable Claude CLI's internal background-task wait ceiling for the review child by setting `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0` in its environment. Otherwise print mode can terminate unfinished Agent tasks after 600 seconds and still exit 0 with only a progress message. Apply this to the spawned child, not machine-wide settings.
 
+Prepare an exact-scope patch outside the diff before launch. For uncommitted work, provide the snapshot inventory and untracked file copies too. If the reviewed change modifies the Manager skill or its resources, use a copy from the freshly fetched default branch. Name the actual skill and patch paths in the prompt. Use `dontAsk` with only file-read and Agent tools. Plan mode cannot dispatch general-purpose reviewers.
+
 Prompt, for a branch diff (adapt the scope sentence for a commit or uncommitted work as in Step 2):
 
-`Read .claude/skills/impartial-review/SKILL.md completely with the Read tool and act as its Manager on the branch diff: base <base>, head <head>. Read the diff with git diff <base> <head>. Dispatch every reviewer with the Agent tool, subagent_type general-purpose, model opus, in fresh context, as the skill directs; each is a leaf reviewer that spawns no agents and loads no skills. Prefer foreground Agent calls in bounded parallel batches. If any agents run in the background, wait for their actual results before returning; never finish with a progress-only message while reviewers remain active. Author brief: <path to brief.md>; give it only to the Bucket F intent reviewer, as the skill directs; every other reviewer gets the diff without it. No file edits, no Git writes, no publication. Verify the reviewers' findings and write the final verified report. First line: Scope: base <base>, head <head>. Second line: Sub-reviewers: <number spawned>.`
+`Read <skill path> completely and act as its Manager on base <base>, head <head>. Read <patch path> and give that exact scope and patch path to each reviewer. Dispatch general-purpose Opus reviewers in fresh context. Each is a leaf that uses file reads only. Wait for all final reports. Author brief: <brief path>; give it only to the intent reviewer. Verify findings with file reads and report unavailable checks. First line: Scope: base <base>, head <head>. Second line: Sub-reviewers: <number spawned>.`
 
 Drop the author-brief sentence for a fully blind review. Write the prompt to `$RUN/prompt.txt` and pass it on stdin, never as a positional argument: options that take a list of values, such as `--tools` or `--add-dir`, consume a prompt that follows them, and the run exits before any reviewer starts. Run from the repository root:
 
 ```bash
 CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0 claude -p --model opus --effort high --session-id "$SESSION" \
-  --permission-mode plan --permission-prompts none --restricted \
-  --tools "Read,Glob,Grep,Bash,Agent" --disable-slash-commands --strict-mcp-config \
+  --permission-mode dontAsk --permission-prompts none --restricted \
+  --tools "Read,Glob,Grep,Agent" --allowedTools "Read,Glob,Grep,Agent" \
+  --disable-slash-commands --strict-mcp-config \
   --no-chrome --output-format json \
   < "$RUN/prompt.txt" > "$RUN/result.json" 2> "$RUN/run.log"
 ```
 
-On native Windows, replace `Bash` in `--tools` with `PowerShell`. The shell example above is POSIX syntax, including its `<` input redirection; do not paste it into PowerShell. Use a Node launcher with `env: { ...process.env, CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS: '0' }`, pass the prompt through the spawned child's stdin, and redirect its output to the run files. This scopes the variable to the child without changing machine settings. `--disable-slash-commands` keeps the child from invoking skills, including a Claude review skill that would recurse; the Manager loads `impartial-review` by reading the file. Do not pass `--no-session-persistence`: Step 4 reads the saved transcripts. `--restricted` ignores user and project settings files, so a `CLAUDE_CODE_SUBAGENT_MODEL` set there does not apply; the prompt names the sub-reviewer model instead.
+On Windows, pipe the prompt through the child's stdin and redirect output to the run files. Scope `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS` to the child. Keep slash commands and MCP disabled and preserve session transcripts for Step 4. Restricted mode ignores project model settings. Name the sub-reviewer model in the prompt.
 
 Run it in the background and poll its process, logs and session transcripts with bounded waits; a full review takes longer than `claude-review`. Inspect new records in the Manager and sub-reviewer JSONL files from Step 4 for tool activity, completed results, errors or blocked input. Final JSON output and stderr may stay empty during normal work; reasoning can also leave transcripts unchanged. Bounded polling is not a review deadline. Let the review run as long as needed unless the user requests a cutoff. Elapsed time or quiet files alone do not prove a stall. On an explicit terminal failure or a demonstrated deadlock, stop only this process, keep partial output, and report the failed attempt. If input is required, ask the user; do not turn inactivity into an automatic stop.
 
@@ -62,7 +65,7 @@ The transcripts live under `~/.claude/projects/<workspace slug>/`: the Manager i
 - **Sub-reviewers that ran and completed:** the `agent-*.meta.json` files with `spawnDepth` 1 establish which reviewers started, not which finished. Count one as completed only when its Agent call or background-task result delivered a final reviewer report to the Manager, corroborated by that leaf's final report and no outstanding tool calls in its transcript. An agent ID, a launch acknowledgment, a progress sentence or a cancellation is not completion. If record shapes prevent confirmation, mark completion unverified. Report completed and started counts separately. Any `spawnDepth` above 1 means a reviewer spawned its own agent, against the leaf rule: disclose it. No subagent files in a readable session means no sub-reviewers ran.
 - **Models:** the `message.model` values on assistant records in each sub-reviewer transcript. Disclose any reviewer that did not run on the requested model.
 - **Intent reviewer:** the sub-reviewer transcripts that contain the brief's first line, trimmed. Exactly one means it ran; zero with a brief means `brief supplied, intent reviewer not run`; more than one means the brief reached a diff-only reviewer, so disclose it.
-- **Scope identity:** the report's `Scope:` line matches the recorded base and head.
+- **Scope identity:** match the report's base and head and confirm successful reads of the prepared patch. For a snapshot, verify its paths and hashes before accepting findings.
 
 A missing transcript or a record shape that does not match leaves the affected count unverified; say so, never report it as zero. One invocation per request: no automatic retry, model fallback, or effort downgrade. Ask before another usage-consuming run.
 
