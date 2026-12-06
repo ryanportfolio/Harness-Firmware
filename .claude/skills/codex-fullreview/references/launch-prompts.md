@@ -46,7 +46,9 @@ node "$RUNNER" --out "$RUN/codex" --role sol --sandbox read-only \
 - Report: `$RUN/codex/last.md`. Evidence: `$RUN/codex/result.json` (`threadId`, `evidence.rollout`, `spawnCalls`, `expectedReads`, `diffReads`).
 - `--expect-diff` counts the Manager's matching tool-call text (`diffReads`). Inspect the corresponding results for successful full patch access. Uncommitted scope: `--expect-diff "$HEAD_SHA"` (also sets `untrackedListed`). Commit scope: `"<base-sha> <head-sha>"`.
 
-Each scope has its own complete prompt. Substitute the resolved SHAs and `$MODEL`; append only a focus the user requests:
+Each scope has its own complete prompt. Substitute the resolved SHAs and `$MODEL`; append any focus the user requests:
+
+For each scope that includes design text, add: `Put the design rubric before code areas in leaf briefs. Assign material design decisions and guarantees. Leave incidental build and test detail to implementation. Keep applicable project rules in scope.`
 
 - Branch diff: the prompt in the example above (drop its author-brief sentence for a fully blind review).
 - Single commit, where base is the parent or, for a root commit, the empty tree: `Read .agents/skills/impartial-review/SKILL.md completely and act as its Manager on commit <head-sha>: base <base-sha>, head <head-sha>. Read the diff with git diff <base-sha> <head-sha>. Spawn fresh-context sub-reviewers with spawn_agent, fork_turns "none", model <MODEL>, reasoning_effort high, as the skill directs; each is a leaf reviewer. Start no codex exec or other reviewer CLI process; if agent tools are missing, say so in the report. No file edits, no Git writes, no publication. Verify the sub-reviewers' findings and write the final verified report. First line: Scope: base <base-sha>, head <head-sha>. Second line: Sub-reviewers: <number spawned>.`

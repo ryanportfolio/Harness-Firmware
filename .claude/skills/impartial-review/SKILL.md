@@ -55,7 +55,7 @@ Preserve independent context at every size. If risk is unclear, use the broader 
 
 Give each reviewer a self-contained prompt and fresh context without the conversation that produced the code. Check exposed capacity first, counting Manager and other active agents. State the worker bound; launch only the reviewers that fit, wait for completion, and release slots when supported before the next batch. With four total slots and Manager active, at most three reviewers run together. For the tiny-diff path, combine the relevant bucket rules and project reading into one brief.
 
-Put the design rubric from the prompt templates before bucket bullets in briefs that cover design text. Assign design-only reviewers by material decisions and guarantees. Use code buckets for code in a mixed diff and keep project rules in scope.
+Put the design rubric from the prompt templates before bucket bullets in briefs that cover design text. Assign reviewers to material design decisions and guarantees whenever design text changes. Use code buckets for code. Assign applicable project rules and their source material in every review.
 
 **Reviewer model tier.** Honor explicit user model choices and required quality floors; otherwise inherit the configured session model. Inspect actual model exposure. If a requested model or floor is unavailable, disclose the gap rather than silently substituting or inferring model quality from a name.
 

@@ -2,6 +2,10 @@
 
 Loaded from `SKILL.md` Step 3. Build every reviewer prompt from these.
 
+## Design rubric
+
+For design text, ask what implementers would have to guess and what goes wrong if they guess wrong. Report material design gaps, broken guarantees, false claims, and checks that could pass with the feature missing. Leave incidental build and test detail to implementation. Prefer cutting over-specified detail. Security, auth and data-loss findings keep their impact severity. Rate incidental detail and rare recoverable failures lowest when they have no material consequence.
+
 ### Subagent prompt template (Buckets A–D)
 
 ```
@@ -24,6 +28,8 @@ invent issues to pad the list.)
 
 Resolve every path against the absolute snapshot and workspace paths given in
 the scope, never against your current directory or another checkout.
+
+[For design text, paste the Design rubric above here.]
 
 ## Your bucket: [A / B / C / D — name]
 Review these categories only:
@@ -54,9 +60,6 @@ performance cost, or extra compatibility is 🟢 unless it breaks the goal
 (security, auth, and data loss keep their impact severity). Flag code, tests,
 guards, or options the goal does not need as 🟢, with the smaller version as
 the fix.
-## Design rubric
-For design text, ask what implementers would have to guess and what goes wrong if they guess wrong. Report material design gaps, broken guarantees, false claims, and checks that could pass with the feature missing. Leave incidental build and test detail to implementation. Prefer cutting over-specified detail. Security, auth and data-loss findings keep their impact severity.
-
 ## Confidence (tag every finding, separate from severity)
 HIGH — verified: I read the file / grepped the call sites.
 MED  — likely, but I only partially checked.
@@ -189,7 +192,7 @@ Rule: [file:section, with a short quote of the rule]
 [Concrete description: what the diff does, why it violates the rule, what
 the user-visible or correctness impact is.]
 
-**Fix:** [Specific edit. Reference the project pattern the fix conforms to.]
+**Fix (if helpful):** [Smallest correction and relevant project pattern.]
 
 After the findings, add a section:
 

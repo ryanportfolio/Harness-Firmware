@@ -53,7 +53,7 @@ performance cost, or extra compatibility is P3 unless it breaks that goal; secur
 and data-loss findings keep their impact severity. Report code, tests, guards, or options the
 goal does not need as P3 findings whose fix is the smaller version.
 
-For design text, ask what implementers would have to guess and what goes wrong if they guess wrong. Report material design gaps, broken guarantees, false claims, and checks that could pass with the feature missing. Leave incidental build and test detail to implementation. Prefer cutting over-specified detail. Security, auth and data-loss findings keep their impact severity.
+For design text, ask what implementers would have to guess and what goes wrong if they guess wrong. Report material design gaps, broken guarantees, false claims, and checks that could pass with the feature missing. Leave incidental build and test detail to implementation. Prefer cutting over-specified detail. Rate incidental detail and rare recoverable failures lowest when they have no material consequence. Security, auth and data-loss findings keep their impact severity.
 
 ## Hard limits
 

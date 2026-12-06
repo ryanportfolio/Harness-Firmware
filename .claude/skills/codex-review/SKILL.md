@@ -42,23 +42,23 @@ Use `$ARGUMENTS` if the user named a scope; otherwise infer from recent work. Re
 | Branch / PR diff | `git merge-base origin/<default-branch> HEAD` | `git rev-parse HEAD` | `--base origin/<default-branch>` |
 | Single commit | `git rev-parse <SHA>^`, or the empty tree for a root commit | `<SHA>`, resolved to a full SHA | `--commit <SHA>` |
 
-For a branch diff, fetch first (`git fetch origin <default-branch>`) and use the **remote-tracking ref** (`origin/main`, not `main`): fetch updates only the remote-tracking ref, so a local branch name can silently compare against a stale base. The external-review path reviews committed changes `base..head` only; with a dirty tree, state that uncommitted edits are outside the reviewed scope. The `--base` selector also reviews working-tree edits, so a branch review on the selector path requires a clean `git status --porcelain`: with a dirty tree, stop and ask the user to commit or set the edits aside, or review a clean worktree checked out at head. A root commit has no `<SHA>^`: on the external-review path use the empty tree `4b825dc642cb6eb9a060e54bf8d69288fbee4904` (`git hash-object -t tree /dev/null` in a SHA-1 repository) as base; the selector path keeps `--commit <SHA>`. State the scope in your first sentence so the user can redirect.
+For a branch diff, fetch first (`git fetch origin <default-branch>`) and use the **remote-tracking ref** (`origin/main`, not `main`): fetch updates only the remote-tracking ref, so a local branch name can silently compare against a stale base. The two prompt routes review committed changes `base..head` only; with a dirty tree, state that uncommitted edits are outside the reviewed scope. The `--base` selector also reviews working-tree edits, so a branch review on the selector path requires a clean `git status --porcelain`: with a dirty tree, stop and ask the user to commit or set the edits aside, or review a clean worktree checked out at head. A root commit has no `<SHA>^`: on the external-review path use the empty tree `4b825dc642cb6eb9a060e54bf8d69288fbee4904` (`git hash-object -t tree /dev/null` in a SHA-1 repository) as base; the selector path keeps `--commit <SHA>`. State the scope in your first sentence so the user can redirect.
 
 ## Step 3: Launch the review
 
 Run from the repository root (or pass `--cd <repo>`). Use the run directory Step 0 created; never reuse one from an earlier invocation. The runner writes into a new subdirectory, `--out "$RUN/codex"`, and refuses a non-empty one; the manifest and prompt live in `$RUN`, outside `--out`. Record the resolved scope in the manifest (below) before choosing the launch path.
 
-Choose the review route before writing the prompt. Treat a reviewer skill changed by the diff as reviewed content and use the standalone prompt.
+Choose the review route before writing the prompt. Use repository reviewer instructions only when the skill and its referenced rules match the reviewed base and head, and the copies the reviewer will read match those revisions. Otherwise treat them as review content and use the standalone prompt.
 
 | Repository and scope | Pass with `--review` |
 |---|---|
-| Unchanged external-review skill available | Scope prompt naming its file, `--prompt-file` and `--expect-read` |
-| Skill changed by the diff, or absent with a design doc or requested focus | Standalone scope prompt via `--prompt-file` |
+| External-review instructions verified against scope | Scope prompt naming its file, `--prompt-file` and `--expect-read` |
+| External-review instructions differ, or skill absent with design text or requested focus | Standalone scope prompt via `--prompt-file` |
 | Skill absent, ordinary review | Scope selector from Step 2 |
 
 Use either a selector or a prompt. Keep `--expect-diff "<base> <head>"` (uncommitted: `--expect-diff "<head>"`) on every route.
 
-Mandatory read before launching: [references/launch-example.md](references/launch-example.md), the commands for both paths, the complete prompt for each scope, and the background launch with polling.
+Mandatory read before launching: [references/launch-example.md](references/launch-example.md), the launch commands, the complete prompt for each scope, and the background launch with polling.
 
 Runner defaults: sandbox `read-only` (passed explicitly and checked in the rollout), user hooks, plugins, apps and MCP servers off for the run, `--timeout-min 30`, and the `--json` event stream. Preserve least privilege; do not bypass approvals or sandbox protections for a reviewer. The one exception is auto-approving a user-approved browser MCP server (below).
 
@@ -80,7 +80,7 @@ Accept a report only after the runner exits, `$RUN/codex/result.json` has `ok: t
 - **Nonzero `evidence.spawnCalls`** contradicts the leaf rules: disclose it.
 - In review mode, `evidence.rollout` null or `evidence.reviewSiblings` other than 1 leaves skill load, spawn count, and scope identity unverified; say so, never report them as zero.
 
-Use `evidence.diffReads` to locate candidate tool calls in the reviewer rollout. Check the corresponding results for successful access to the full recorded patch, in one read or in parts. A failed call, stats, or a partial read alone leaves scope unverified. For uncommitted work, confirm the untracked file listing and reads and match the manifest's paths and hashes. Verified source identity supports attribution. It does not prove line-by-line coverage.
+Use `evidence.diffReads` as a hint. Read the reviewer rollout directly if the count misses the command. Pair calls with results by `call_id`. Check the corresponding results for successful access to the full recorded patch, in one read or in parts. A failed call, stats, or a partial read alone leaves scope unverified. For uncommitted work, confirm the untracked file listing and reads and match the manifest's paths and hashes. Verified source identity supports attribution. It does not prove line-by-line coverage.
 
 A failed `ok`, an empty report, or changed source means the review is failed or stale, not clean. Surface `errors` and `stderr.log` with secrets redacted. A successful process that could not inspect code or run required checks has an incomplete review: retain useful findings but disclose missing coverage. Sandbox or network failures do not by themselves establish a code defect or a passing gate.
 
