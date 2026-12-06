@@ -13,7 +13,7 @@ Codex and Antigravity both load this repo copy. Global `~/.codex/skills/merge/` 
 
 ## Merge mode
 
-Only the user's own typed `$merge` or `/merge` turns merge mode on. Merge mode stays off for a plain-word message ("merge", "merge it", "ship it"), a trigger quoted or relayed by another session or agent, or this skill loaded on its own (Antigravity can auto-load it from this description). Once on and announced, rereads for later PRs continue the loop, even after compaction. Not on and no typed trigger → no announcement, no steps: use the normal `AGENTS.md` review path, or tell the user to type the trigger.
+Only the user's own typed `$merge` or `/merge` turns merge mode on. Merge mode stays off for a plain-word message ("merge", "merge it", "ship it"), a message that only mentions or asks about the command ("what would `/merge` do?"), a trigger quoted or relayed by another session or agent, or this skill loaded on its own (Antigravity can auto-load it from this description). Once on and announced, rereads for later PRs continue the loop, even after compaction. Not on and no typed trigger → no announcement, no steps: use the normal `AGENTS.md` review path, or tell the user to type the trigger.
 
 On trigger, announce in plain prose ("Merge mode is on for this session (lead: <Codex|Neon>): every PR gets a self-review, a Codex review, then the Opus review loop, and merges when clean") so mode survives compaction. While ON:
 
@@ -29,7 +29,7 @@ Per PR, mode authorizes:
 
 - commit finished work, push, open/reuse PR;
 - 3 self-review agents before Opus round 1, and again under Step 4's large-fix rule, billed to the lead's own account; Codex lead also 1 Gemini seat, billed to user's Antigravity account (backup account on quota hit);
-- `$codex-review` before Opus round 1 and on every later head move before an Opus rerun (Step 4 **Reruns**), each with its own one automatic retry, billed to user's Codex subscription;
+- `$codex-review` before Opus round 1 and on every later head move before an Opus rerun (Step 4 **Reruns**), each with its own one automatic retry, billed to user's Codex subscription or the gateway `codex-review`'s preflight reports;
 - 1× `$opus-fullreview` + ≤3 Opus reruns (`$opus-review`), or a lower cap in `AGENTS.md`, billed to user's Claude subscription or Max account pool; mode = user's OK for these runs, which review skills otherwise ask for;
 - sending scoped PR diff + needed context to OpenAI, Anthropic and (Codex lead) Google, as the review skills and reference describe;
 - in-scope fixes for confirmed findings, committed + pushed to PR branch;
@@ -75,7 +75,7 @@ Record PR number, target, head SHA.
 
 The 3 agents share the lead's vendor: fresh context, not vendor independence.
 
-**Packet.** Before any launch, create `<repo>/.tmp/merge/<pr>-<head7>/`, then `git diff --output=<that folder>/diff.patch <base>..<head>` (UTF-8 from any shell). Base = `git merge-base origin/<target> <head>` SHA (not target tip: once target moves, a two-dot diff from tip shows target's new commits as PR reverts). Reviewers read the packet and run no git: subagents may not reach the worktree's git folder. Working tree stays at `<head>` while reviewers run.
+**Packet.** Before any launch, create `<repo>/.tmp/merge/<pr>-<head7>/`, then `git diff --output=<that folder>/diff.patch <base>..<head>` (UTF-8 from any shell). Base = `git merge-base origin/<target> <head>` SHA (not target tip: once target moves, a two-dot diff from tip shows target's new commits as PR reverts). Reviewers read the packet and run no git: subagents may not reach the worktree's git folder. Working tree stays at `<head>` while reviewers run; uncommitted edits to assigned files → give reviewers a clean worktree at `<head>` instead (never reset the user's edits).
 
 **Areas.** Split change into 3 areas from what PR + session actually involve, little overlap; more concerns → group them. Tiny PR → split whole diff by lens: false success; common real inputs + error paths; docs vs code.
 
@@ -90,7 +90,7 @@ The 3 agents share the lead's vendor: fresh context, not vendor independence.
 - rules: reproduce every bug before reporting it; fixtures + scratch only under `.tmp/selfreview/<area>/`; never edit repo files, commit, push, or start nested agents or reviews;
 - return: line 1 = `read: diff.patch <lines> lines; files: <paths read>`; then confirmed findings, each w/ severity (BLOCKING / SHOULD-FIX / NITPICK), file:line, reproduction (command + observed vs expected), suggested fix; then unconfirmed suspicions; then any tool error it hit.
 
-Codex lead: launch the Gemini seat right after (reference). Gate fails → `Gemini: skipped (<error>)`; run fails → `Gemini: failed (<reason>)`. Never blocks. Wait for all 3, plus the Gemini command when launched.
+Codex lead: launch the Gemini seat right after (reference). Gate or run trouble → `Gemini: skipped` or `Gemini: failed` as the reference classifies it. Never blocks. Wait for all 3, plus the Gemini command when launched.
 
 **Usable report.** Counts only when the report is complete (not cut off, findings section delivered), line 1 gives the right `diff.patch` line count, lists every assigned file (deleted files count as covered by their diff hunks), and no unresolved tool error on them. Else relaunch that area once (one relaunch per area per Step 2); fails again → area uncovered: say so, never count it clean.
 
@@ -98,7 +98,7 @@ Codex lead: launch the Gemini seat right after (reference). Gate fails → `Gemi
 
 ## Step 3: Codex review
 
-Runs on the head Step 2 left, then on every head move before an Opus rerun (Step 4 **Reruns**). Follow `$codex-review` in full, scope = PR branch diff from `git merge-base origin/<target> <head>` to head. Skip its present-to-user step: lead triages per Review rules. Fixed head goes to the next Opus round. Codex runs don't count toward the Opus rerun cap. Counts only with verified scope identity (per its evidence step); check before any Opus run. Unverified, fails after its retry, or can't start → stop before merging, report (no Codex = no merge).
+Runs on the head Step 2 left, then on every head move before an Opus rerun (Step 4 **Reruns**). Follow `$codex-review` in full, scope = PR branch diff from `git merge-base origin/<target> <head>` to head (target = the PR's base, also when it isn't the default branch). Skip its present-to-user step: lead triages per Review rules. Fixed head goes to the next Opus round. Codex runs don't count toward the Opus rerun cap. Counts only with verified scope identity (per its evidence step); check before any Opus run. Unverified, fails after its retry, or can't start → stop before merging, report (no Codex = no merge).
 
 ## Step 4: Opus review loop
 
@@ -124,7 +124,7 @@ Inspect **all PR checks**: `gh pr checks <number> --json name,bucket,state,workf
 
 1. Re-read PR head. ≠ head where loop + CI both passed → back to Step 4; verdict covers only head it saw.
 2. Base drift: `git fetch origin <target>`; `gh pr view <number> --json mergeStateStatus`. `DIRTY` → Step 1.3. Files target changed since branch point (`git diff --name-only <merge-base> origin/<target>`) overlap PR's files (`git diff --name-only <merge-base> <head>`) → review + CI never saw that combination: `git merge origin/<target>` into branch (never rebase: force-push not authorized), local checks, push → back to Step 4 (rerun, same budget) + Step 5. No overlap → continue.
-3. Review gate: every Step 3 run completed with verified scope identity (per `codex-review`'s evidence step) and its confirmed findings are fixed or waived; latest Opus round that counted (per Step 4: completed, verified scope identity, full PR diff from merge-base) ran at `<verified-head>` and passed per Loop end. Self-review, the Gemini seat, a failed or incomplete run, or a narrower scope does not count. None → stop, report; never merge.
+3. Review gate: every Step 3 run completed with verified scope identity (per `codex-review`'s evidence step) and its findings that Review rules say to fix are fixed or waived (deferred NITPICKs stay on the follow-up list); latest Opus round that counted (per Step 4: completed, verified scope identity, full PR diff from merge-base) ran at `<verified-head>` and passed per Loop end. Self-review, the Gemini seat, a failed or incomplete run, or a narrower scope does not count. None → stop, report; never merge.
 4. Squash unless user/repo says otherwise: `gh pr merge <number> --squash --match-head-commit <verified-head>`. No head guard available → say so, use guarded API or hold; never merge unreviewed commits.
 5. Confirm PR merged, fetch target, see merge commit. Keep branch unless user asked cleanup. Next change → new task branch from updated target, keep uncommitted work.
 
