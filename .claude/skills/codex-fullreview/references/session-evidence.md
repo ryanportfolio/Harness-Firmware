@@ -7,6 +7,7 @@ In it:
 - **Skill load**: set `MANAGER_SKILL` to the absolute path recorded in the manifest. The snippet identifies matching call IDs and whether results are present. Confirm the paired result returned that exact file's contents.
 - **Spawn calls**: records with `"type":"response_item"` whose payload has `"type":"function_call"` and `"name":"spawn_agent"` (namespace `collaboration`); the `arguments` string holds `fork_turns`, `model`, and `reasoning_effort`. A call can fail, so calls are not sub-reviewers. Arguments that do not parse as JSON leave that call's settings unverified; the snippet reports them instead of crashing.
 - **Spawned children**: other session files whose `session_meta` source carries `"thread_spawn":{"parent_thread_id":"<id>"`. Match that exact prefix: a bare `"parent_thread_id"` match also counts `guardian` sessions (`"subagent":{"other":"guardian"}`), which are not reviewers.
+- **Completed reviewers**: corroborate the child's terminal assistant report with that report in the Manager's delivery records or a successful wait result. A spawn or status-only notification is insufficient. When either side is unavailable, report completion as unverified.
 
 This format was confirmed on codex-cli 0.156.0: spawn calls and spawned children matched the shapes above, and the skill load appeared as a `custom_tool_call` exec read, with no injected block. Recheck it when the CLI version changes.
 

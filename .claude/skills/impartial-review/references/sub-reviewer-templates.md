@@ -32,11 +32,10 @@ the scope, never against your current directory or another checkout.
 [For design text, paste the Design rubric above here.]
 
 ## Your bucket: [A / B / C / D — name]
-Review these categories only:
+Review these categories and any design questions assigned in the brief:
 [paste the bucket's bullets]
 
-Report nothing outside your bucket. The main session merges with the
-other reviewers covering the rest.
+Keep findings within your assigned categories and design questions.
 
 ## Verification rule
 For every issue you suspect, run a real check before asserting.

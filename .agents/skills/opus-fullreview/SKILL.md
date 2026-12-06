@@ -34,7 +34,7 @@ Create a unique `.tmp/opus-fullreview-*` directory atomically and exclude it fro
 
 Disable Claude CLI's internal background-task wait ceiling for the review child by setting `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0` in its environment. Otherwise print mode can terminate unfinished Agent tasks after 600 seconds and still exit 0 with only a progress message. Apply this to the spawned child, not machine-wide settings.
 
-Prepare an exact-scope patch outside the diff before launch. For uncommitted work, provide the snapshot inventory and untracked file copies too. If the reviewed change modifies the Manager skill or its resources, copy the whole skill folder from the freshly fetched default branch. If no trusted copy exists, stop. Record the absolute skill path and source revision in the manifest. Name the actual skill and patch paths in the prompt. Use `dontAsk` with only file-read and Agent tools. Plan mode cannot dispatch general-purpose reviewers.
+Prepare an exact-scope patch outside the diff before launch. For uncommitted work, provide the snapshot inventory and untracked file copies too. If the Manager skill or its resources differ across the reviewed revisions or working copies, copy the whole skill folder from the freshly fetched default branch. If no trusted copy exists, stop. Record the absolute skill path and source revision in the manifest. Name the actual skill and patch paths in the prompt. Use `dontAsk` with only file-read and Agent tools. Plan mode cannot dispatch general-purpose reviewers.
 
 Prompt, for a branch diff (adapt the scope sentence for a commit or uncommitted work as in Step 2):
 
@@ -65,7 +65,7 @@ The transcripts live under `~/.claude/projects/<workspace slug>/`: the Manager i
 - **Sub-reviewers that ran and completed:** the `agent-*.meta.json` files with `spawnDepth` 1 establish which reviewers started, not which finished. Count one as completed only when its Agent call or background-task result delivered a final reviewer report to the Manager, corroborated by that leaf's final report and no outstanding tool calls in its transcript. An agent ID, a launch acknowledgment, a progress sentence or a cancellation is not completion. If record shapes prevent confirmation, mark completion unverified. Report completed and started counts separately. Any `spawnDepth` above 1 means a reviewer spawned its own agent, against the leaf rule: disclose it. No subagent files in a readable session means no sub-reviewers ran.
 - **Models:** the `message.model` values on assistant records in each sub-reviewer transcript. Disclose any reviewer that did not run on the requested model.
 - **Intent reviewer:** the sub-reviewer transcripts that contain the brief's first line, trimmed. Exactly one means it ran; zero with a brief means `brief supplied, intent reviewer not run`; more than one means the brief reached a diff-only reviewer, so disclose it.
-- **Scope identity:** match the report's base and head and confirm successful reads of the prepared patch. For a snapshot, verify its paths and hashes before accepting findings.
+- **Scope identity:** match the report's base and head and confirm successful reads covering every part of the prepared patch. A partial read leaves scope unverified. For a snapshot, verify its paths and hashes before accepting findings.
 
 A missing transcript or a record shape that does not match leaves the affected count unverified; say so, never report it as zero. One invocation per request: no automatic retry, model fallback, or effort downgrade. Ask before another usage-consuming run.
 

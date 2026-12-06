@@ -29,7 +29,7 @@ Apply the design rubric to proposed behavior and interface specs. Review applica
 2. Data flow, compatibility, and failure handling.
 3. Performance, security, and observability.
 4. Missing integration and cleanup: callers, config, docs, tests, and generated files the change should have touched.
-Project rules: follow AGENTS.md and applicable shared product constraints.
+Project rules: check AGENTS.md and applicable shared product constraints. Claude-only session rules do not govern Codex.
 
 When the diff extracts repeated operations or changes a shared boundary, read
 [selective shared-code refactoring](references/shared-code-refactoring.md) and apply its
@@ -52,7 +52,7 @@ performance cost, or extra compatibility is P3 unless it breaks that goal; secur
 and data-loss findings keep their impact severity. Report code, tests, guards, or options the
 goal does not need as P3 findings whose fix is the smaller version.
 
-For design text, ask what implementers would have to guess and what goes wrong if they guess wrong. Report material design gaps, broken guarantees, false claims, and checks that could pass with the feature missing. Leave incidental build and test detail to implementation. Prefer cutting over-specified detail. Rate incidental detail and rare recoverable failures lowest when they have no material consequence. Security, auth and data-loss findings keep their impact severity.
+**Design rubric.** Ask what implementers would have to guess and what goes wrong if they guess wrong. Report material design gaps, broken guarantees, false claims, and checks that could pass with the feature missing. Leave incidental build and test detail to implementation. Prefer cutting over-specified detail. Rate incidental detail and rare recoverable failures lowest when they have no material consequence. Security, auth and data-loss findings keep their impact severity.
 
 ## Hard limits
 
