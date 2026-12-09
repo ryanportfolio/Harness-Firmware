@@ -96,11 +96,11 @@ If the retry fails too, stop, report both attempts with their `reason` and error
 
 Cross-vendor does not mean correct: Codex hallucinates too, and it reviewed without this session's context. Before surfacing, run a real check (`grep` call sites, read the cited lines) on **every** finding, all severities. Each one gets:
 
-- **Confirmed**: evidence found, pass it through
+- **Confirmed**: reproduced and caused by this change, pass it through. Repro = input or command plus expected vs observed result; when running is impractical, the exact lines plus the input that reaches them; for skill, spec or doc text, two quoted passages that contradict or a stated rule the text breaks. The symptom may sit in an unchanged caller.
 - **Refuted**: checked and not real, drop it (optionally note under "checked and fine")
-- **Kept with caveat**: one-line note on the residual uncertainty
+- **Unproven**: no repro, or not caused by this change. Not a finding: no fix, no list, one count line in the report ("N unproven dropped"). A security, auth or data-loss concern without a repro is listed as unproven and put to the user; never fix it unasked.
 
-Drop only on evidence, never because a finding "seems minor". Treat BLOCKING findings adversarially: try to refute each before accepting.
+Evidence decides Confirmed vs Refuted, never how minor a finding seems. Treat BLOCKING findings adversarially: try to refute each before accepting.
 
 ## Step 6: Present
 

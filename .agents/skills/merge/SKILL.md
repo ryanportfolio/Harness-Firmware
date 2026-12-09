@@ -67,8 +67,9 @@ Record PR number, target, head SHA.
 
 - **No edits, commits or pushes while any reviewer runs:** reviewers read the working tree too.
 - **Verify** each finding yourself (rerun reproduction or read code); reviewer's word ≠ proof.
-- **Triage:** confirmed BLOCKING / SHOULD-FIX → fix. Kept w/ caveat → fix if residual risk real; else record why it stays. Confirmed NITPICK → fix if small + in scope, only in a round already pushing; else follow-up list (1 line each); never triggers a rerun alone. Refuted → drop, list under "checked and fine". Fix needs user decision (behavior change, tradeoff, scope growth) → ask; user may waive, record waiver.
+- **Triage:** confirmed (reproduced, caused by this PR, per `codex-review` Step 5) BLOCKING / SHOULD-FIX → fix. Unproven (no repro) → count only, no fix; security/auth/data loss → list as unproven, ask user. Confirmed NITPICK → never fixed in loop: 1 `won't fix` line in PR body, no follow-up task, never triggers a rerun. Refuted → drop, list under "checked and fine". Fix needs user decision (behavior change, tradeoff, scope growth) → ask; user may waive, record waiver.
 - **Scope:** re-grade each confirmed finding by the scope rule (Step 2 brief), whatever label reviewer gave. Prefer fix that deletes or narrows code over new guard, option, cache or helper. Before each push: `git diff --shortstat <merge-base> HEAD` vs before the round; grew more than its BLOCKING / SHOULD-FIX fixes need → cut first.
+- **Churn check, before each fix commit:** ask yourself: does this fix rewrite lines an earlier round's fix already changed? Small PR (under ~100 changed lines) or a 2nd round in the same area → churn: stop polishing that area. Fix there only a reproduced BLOCKING / SHOULD-FIX, smallest form (cut back before adding); rest → `won't fix` line. Decide yourself, don't ask user; note it in report.
 - **Fix commit:** fix at cause, rerun relevant local checks, one commit per step naming its findings, push (except Step 4's large-fix path). 0 confirmed → no commit. Leave unrelated work alone.
 
 ## Step 2: Self-review
@@ -88,13 +89,13 @@ The 3 agents share the lead's vendor: fresh context, not vendor independence.
 - PR's goal in 1-2 sentences + scope rule: finding only on another path, a rare input, a small perf cost, or extra compatibility = NITPICK unless it breaks the goal (security, auth, data loss keep impact severity); code, tests, guards or options the goal doesn't need = NITPICK finding, fix = smaller version;
 - what earlier rounds already fixed, so it hunts new bugs;
 - rules: reproduce every bug before reporting it; fixtures + scratch only under `.tmp/selfreview/<area>/`; never edit repo files, commit, push, or start nested agents or reviews;
-- return: line 1 = `read: diff.patch <lines> lines; files: <paths read>`; then confirmed findings, each w/ severity (BLOCKING / SHOULD-FIX / NITPICK), file:line, reproduction (command + observed vs expected), suggested fix; then unconfirmed suspicions; then any tool error it hit.
+- return: line 1 = `read: diff.patch <lines> lines; files: <paths read>`; then confirmed findings, each w/ severity (BLOCKING / SHOULD-FIX / NITPICK), file:line, reproduction (command + observed vs expected), suggested fix (no reproduction → leave it out); then any tool error it hit.
 
 Codex lead: launch the Gemini seat right after (reference). Gate or run trouble → `Gemini: skipped` or `Gemini: failed` as the reference classifies it. Never blocks. Wait for all 3, plus the Gemini command when launched.
 
 **Usable report.** Counts only when the report is complete (not cut off, findings section delivered), line 1 gives the right `diff.patch` line count, lists every assigned file (deleted files count as covered by their diff hunks), and no unresolved tool error on them. Else relaunch that area once (one relaunch per area per Step 2); fails again → area uncovered: say so, never count it clean.
 
-**Triage.** Per Review rules, plus: confirmed in-scope findings of any severity get fixed unless a NITPICK is declined to the follow-up list; unconfirmed suspicion → quick check, fix if confirmed, else note in report. Delete the packet folder once Step 2 ends, unless a reviewer failed: keep it, name it in the report.
+**Triage.** Per Review rules. Delete the packet folder once Step 2 ends, unless a reviewer failed: keep it, name it in the report.
 
 ## Step 3: Codex review
 
@@ -108,11 +109,11 @@ Each round: `git fetch origin <target>`, scope = full PR branch diff from `git m
 
 **Reruns: `$opus-review`** (or `$claude-review` with Opus per Requirements). After any round that pushed a commit, and after any other head move (CI fix, base merge, outside commit) → Step 3 on the new head, then 1 Opus rerun, full PR diff at the head Step 3 left, not just fix delta. Counts only when completed with verified scope identity; fallback without that evidence → doesn't count, stop, ask.
 
-**Self-check before each rerun.** Opus round found something → after fixing, before push: check for related cases of the same bug kind (same input class, same pattern in sibling code paths, same missing guard elsewhere); reproduce each, fix in same commit. Large fixes (new module or code path, rewrite of a core function, or fix delta bigger than the original change in that area) → commit locally, no push; run full Step 2 (new packet) on that head; its fixes = 2nd commit; push both together. Rerun budget unchanged.
+**Self-check before each rerun.** Opus round found something → after fixing, before push: check for related cases of the same bug kind (same input class, same pattern, same missing guard), only in files this PR changed and only the same demonstrated failure; reproduce each, fix in same commit. Large fixes (new module or code path, rewrite of a core function, or fix delta bigger than the original change in that area) → commit locally, no push; run full Step 2 (new packet) on that head; its fixes = 2nd commit; push both together. Rerun budget unchanged.
 
 **Loop end.** Pass = latest round, on current head, confirmed 0 BLOCKING / SHOULD-FIX (waived excluded). Round 1 passes → no rerun.
 
-- Cap (Authorization): check budget before any fix/review. After last rerun: no more commits, no more reviews; anything still needing fix (BLOCKING, SHOULD-FIX, real-risk caveat) or head moved → PR `blocked`: stop, report open items, leave unmerged. User can hand-fix, waive, or authorize more reruns.
+- Cap (Authorization): check budget before any fix/review. After last rerun: no more commits, no more reviews; anything still needing fix (BLOCKING, SHOULD-FIX) or head moved → PR `blocked`: stop, report open items, leave unmerged. User can hand-fix, waive, or authorize more reruns.
 - Commits loop didn't make (other session, teammate) → reviewed by next round, counts toward cap.
 - Head moves after passing round → verdict void: another rerun if budget allows, else `blocked`.
 
@@ -124,7 +125,7 @@ Inspect **all PR checks**: `gh pr checks <number> --json name,bucket,state,workf
 
 1. Re-read PR head. ≠ head where loop + CI both passed → back to Step 4; verdict covers only head it saw.
 2. Base drift: `git fetch origin <target>`; `gh pr view <number> --json mergeStateStatus`. `DIRTY` → Step 1.3. Files target changed since branch point (`git diff --name-only <merge-base> origin/<target>`) overlap PR's files (`git diff --name-only <merge-base> <head>`) → review + CI never saw that combination: `git merge origin/<target>` into branch (never rebase: force-push not authorized), local checks, push → back to Step 4 (rerun, same budget) + Step 5. No overlap → continue.
-3. Review gate: every Step 3 run completed with verified scope identity (per `codex-review`'s evidence step) and its findings that Review rules say to fix are fixed or waived (deferred NITPICKs stay on the follow-up list); latest Opus round that counted (per Step 4: completed, verified scope identity, full PR diff from merge-base) ran at `<verified-head>` and passed per Loop end. Self-review, the Gemini seat, a failed or incomplete run, or a narrower scope does not count. None → stop, report; never merge.
+3. Review gate: every Step 3 run completed with verified scope identity (per `codex-review`'s evidence step) and its findings that Review rules say to fix are fixed or waived (confirmed NITPICKs: `won't fix` line in PR body); latest Opus round that counted (per Step 4: completed, verified scope identity, full PR diff from merge-base) ran at `<verified-head>` and passed per Loop end. Self-review, the Gemini seat, a failed or incomplete run, or a narrower scope does not count. None → stop, report; never merge.
 4. Squash unless user/repo says otherwise: `gh pr merge <number> --squash --match-head-commit <verified-head>`. No head guard available → say so, use guarded API or hold; never merge unreviewed commits.
 5. Confirm PR merged, fetch target, see merge commit. Keep branch unless user asked cleanup. Next change → new task branch from updated target, keep uncommitted work.
 
@@ -138,7 +139,7 @@ Per PR:
 - Self-review: usable areas (N of 3; uncovered area + why, or "skipped: no agent tools"); Codex lead's `Gemini:` line (ran / backup account / skipped + error / failed + reason); kept packet path if any.
 - Each Codex review: head it saw, observed model; same-vendor note if Codex lead, cross-vendor if Neon lead.
 - Each Opus round: source attribution as review skill presents it (Claude reviewed <Codex|Gemini>-written code), which skill ran.
-- Every step: confirmed findings (severity + 1 line), fix commit SHA or "0 confirmed", unconfirmed suspicions, waivers + reasons. CI result.
+- Every step: confirmed findings (severity + 1 line), fix commit SHA or "0 confirmed", unproven count, waivers + reasons. CI result.
 - Last line: `merged <PR URL> at <head SHA>`, or `blocked` + open items.
 
 After merges land (each time no PR in flight is still pending), close w/ **ELI5 recap**: super-short bullets, plain words a 5-year-old gets, no jargon/SHAs/skill names, not caveman. One bullet per merged PR = what it's for; one bullet = what session did overall.
