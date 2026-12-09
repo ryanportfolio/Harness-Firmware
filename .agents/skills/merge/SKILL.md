@@ -89,7 +89,7 @@ The 3 agents share the lead's vendor: fresh context, not vendor independence.
 - PR's goal in 1-2 sentences + scope rule: finding only on another path, a rare input, a small perf cost, or extra compatibility = NITPICK unless it breaks the goal (security, auth, data loss keep impact severity); code, tests, guards or options the goal doesn't need = NITPICK finding, fix = smaller version;
 - what earlier rounds already fixed, so it hunts new bugs;
 - rules: reproduce every bug before reporting it; fixtures + scratch only under `.tmp/selfreview/<area>/`; never edit repo files, commit, push, or start nested agents or reviews;
-- return: line 1 = `read: diff.patch <lines> lines; files: <paths read>`; then confirmed findings, each w/ severity (BLOCKING / SHOULD-FIX / NITPICK), file:line, reproduction per `codex-review` Step 5 (command + observed vs expected; for skill/doc text, quoted contradiction or broken stated rule), suggested fix; then unproven security/auth/data-loss concerns only, as a separate list; then any tool error it hit.
+- return: line 1 = `read: diff.patch <lines> lines; files: <paths read>`; then confirmed findings, each w/ severity (BLOCKING / SHOULD-FIX / NITPICK), file:line, reproduction per `codex-review` Step 5 (command + observed vs expected; can't run → exact lines + the input that reaches them; for skill/doc text, quoted contradiction or broken stated rule), suggested fix; then unproven security/auth/data-loss concerns only, as a separate list; then any tool error it hit.
 
 Codex lead: launch the Gemini seat right after (reference). Gate or run trouble → `Gemini: skipped` or `Gemini: failed` as the reference classifies it. Never blocks. Wait for all 3, plus the Gemini command when launched.
 
