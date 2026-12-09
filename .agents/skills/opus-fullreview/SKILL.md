@@ -90,7 +90,7 @@ A missing transcript or a record shape that does not match leaves the affected c
 
 ## 5. Verify every finding
 
-The Manager's verification ran without this session's context; it does not replace yours. Check every finding, all severities, against the local code and callers: **Confirmed** (reproduced and caused by this change: input or command plus expected vs observed; when running is impractical, the exact lines plus the input that reaches them; for skill, spec or doc text, two quoted passages that contradict or a stated rule the text breaks), **Refuted** (evidence disproves it; list it under `Dismissed` with the reason), or **Unproven** (no repro, or not caused by this change: not a finding, no fix, no list, one count line "N unproven dropped"; a security, auth or data-loss concern without a repro is listed as unproven and put to the user, never fixed unasked). Treat BLOCKING findings adversarially.
+The Manager's verification ran without this session's context; it does not replace yours. Check every finding, all severities, against the local code and callers: **Confirmed**, **Refuted** (list under `Dismissed` with the reason) or **Unproven**, with `$codex-review` Step 5's proof rule: no repro caused by this change → not a finding, no fix, one count line; unproven security, auth or data-loss → listed for the user, never fixed unasked. Treat BLOCKING findings adversarially.
 
 ## 6. Present
 
