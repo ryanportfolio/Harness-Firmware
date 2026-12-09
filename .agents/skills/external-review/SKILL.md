@@ -44,8 +44,12 @@ in a read-only sandbox: a check that needs writes, installs, or network is repor
 unavailable, never as passed. Missing access means a check was unavailable, not that the
 code passed.
 
-Report credible uncertain findings with their uncertainty. Do not invent issues or promote
-style preferences into correctness findings. Finding nothing is valid.
+Report a finding only with a repro that this change caused: the input or command plus the
+expected vs observed result; when running is unavailable, the exact lines plus the input that
+reaches them; for skill, spec or doc text, quoted passages that contradict or a stated rule the
+text breaks. Put the repro in the finding. No repro → leave it out, except a security, auth or
+data-loss concern: report it marked unproven. Do not invent issues or promote style
+preferences into correctness findings. Finding nothing is valid.
 
 Grade severity against the change's goal, taken from the launcher's prompt or else the
 commit messages and the diff. A finding limited to another code path, a rare input, a small
