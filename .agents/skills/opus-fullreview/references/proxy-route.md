@@ -14,9 +14,13 @@ The Manager and every sub-reviewer run on the verified Opus model `preflight.mjs
 
 Besides `$RUN`, create a separate fresh, short output directory (`$OUT`) **outside** the reviewed workspace under the OS temp folder (for example `<OS temp>/opus-fullreview-<short-id>`) so workspace-rooted `Glob`/`Grep` calls cannot accidentally discover `claude-config/` (live transcripts, `.claude.json`, and `sessions/*.key`) and paths stay well under Windows' 260-character limit (OS-level read isolation still relies on the Step 1 trust gate). Record `$OUT`, `preflight.mjs` `ok`, and the verified Opus model ID in the manifest.
 
-## What the launcher applies
+## Launcher compatibility gate
 
-`run-fullreview.mjs`'s helper applies `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0`, `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1`, isolated `CLAUDE_CONFIG_DIR="$OUT/claude-config"`, and the exact same read-only CLI flags as the direct launch in `SKILL.md` (`--permission-mode bypassPermissions --safe-mode --setting-sources= --permission-prompts none --tools "Read,Glob,Grep,Agent" --disable-slash-commands --strict-mcp-config --no-chrome --output-format json`), with a local relay that rejects requests for any model other than the verified Opus model. It accepts no model or effort override flags.
+The launcher lives outside this repository, so check what it actually passes before launch; `claude -p --help` only proves the CLI supports the flags. Read the `claude` command that `run-fullreview.mjs`'s helper (`proxy-fullreview.py`) builds, and the code path it runs after preflight. Launch only when all of these hold; otherwise stop and report the launcher as incompatible, never fall back to direct native login unless the user explicitly asks:
+
+- The command uses the same read-only flags as the direct launch in `SKILL.md`: `--permission-mode bypassPermissions --safe-mode --setting-sources= --permission-prompts none --tools "Read,Glob,Grep,Agent" --disable-slash-commands --strict-mcp-config --no-chrome --output-format json`. `--permission-mode plan` blocks the `general-purpose` sub-reviewers, `--restricted` refuses `bypassPermissions`, and a shell tool breaks the read-only rule.
+- After preflight, the launcher stops when the selected account's priority is no longer ready instead of refreshing it (for example, no `prepare(refresh_priority=True)` on the launch path). A refresh after preflight changes shared proxy configuration before the evidence fingerprint is taken.
+- The helper sets `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0`, `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1`, an isolated `CLAUDE_CONFIG_DIR="$OUT/claude-config"`, and a local relay that rejects requests for any model other than the verified Opus model. It accepts no model or effort override flags.
 
 ## Launch
 
