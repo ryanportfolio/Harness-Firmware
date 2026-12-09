@@ -156,7 +156,10 @@ Manager first sets aside findings whose `Scope:` differs from the run's scope ha
 on paths `--verify` reports as drifted; they need renewed review. Manager then deduplicates and
 tries to refute findings against the same snapshot copies the reviewer read, never a different
 checkout; a disagreement with a reviewer is settled there, citing the lines read and any
-command run. Confirm, dismiss with evidence, or retain explicit uncertainty. When the intent reviewer ran, tag each
+command run. Confirm (reproduced and caused by this change; for skill, spec or doc text, quoted
+passages that contradict or a stated rule the text breaks), dismiss with evidence, or mark
+unproven (no repro: not a finding, no fix, one count line; a security, auth or data-loss concern
+without a repro is listed as unproven for the user). When the intent reviewer ran, tag each
 finding blind (diff-only reviewers), intent, or both; flag a blind-only finding in an area the
 brief called risky or covered. Rank globally by impact. Report
 actionable findings, material unavailable checks, reviewed scope, whether the intent reviewer ran, each standard

@@ -53,9 +53,10 @@ Choose the review route before writing the prompt. Compare `.agents/skills/exter
 
 | Repository and scope | Pass with `--review` |
 |---|---|
-| External-review instructions verified against scope | Scope prompt naming its file, `--prompt-file` and `--expect-read` |
-| External-review instructions differ, or skill absent with design text or requested focus | Standalone scope prompt via `--prompt-file` |
-| Skill absent, ordinary review | Scope selector from Step 2 |
+| External-review instructions verified against scope | Scope prompt naming its file, proof rule included, `--prompt-file` and `--expect-read` |
+| External-review instructions differ, or skill absent | Standalone scope prompt via `--prompt-file`, proof rule included |
+
+Never launch a bare scope selector: Codex's built-in rubric reports unproven findings and ignores the proof rule. Selector notes elsewhere apply only if the user asks for the built-in rubric.
 
 Use either a selector or a prompt. Keep `--expect-diff "<base> <head>"` (uncommitted: `--expect-diff "<head>"`) on every route.
 
@@ -97,11 +98,11 @@ If the retry fails too, stop, report both attempts with their `reason` and error
 
 A second opinion is not automatically correct. The reviewer can hallucinate, and it reviewed without this session's context. Before surfacing anything, run a real check (search call sites, read the cited lines) on every finding, all severities. Each one gets:
 
-- **Confirmed:** evidence found; pass it through.
+- **Confirmed:** reproduced and caused by this change; pass it through. Repro = input or command plus expected vs observed result; when running is impractical, the exact lines plus the input that reaches them; for skill, spec or doc text, two quoted passages that contradict or a stated rule the text breaks. The symptom may sit in an unchanged caller.
 - **Refuted:** checked and not real; drop it, optionally noting it under "checked and fine".
-- **Kept with caveat:** one-line note on the residual uncertainty.
+- **Unproven:** no repro, or not caused by this change. Not a finding: no fix, no list, one count line in the report ("N unproven dropped"). A security, auth or data-loss concern without a repro is listed as unproven and put to the user; never fix it unasked.
 
-Drop only on evidence, never because a finding seems minor. Treat BLOCKING findings adversarially: try to refute each before accepting it.
+Evidence decides Confirmed vs Refuted, never how minor a finding seems. Treat BLOCKING findings adversarially: try to refute each before accepting it.
 
 ## Step 6: Present
 

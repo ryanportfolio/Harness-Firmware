@@ -90,7 +90,7 @@ A missing transcript or a record shape that does not match leaves the affected c
 
 ## 5. Verify every finding
 
-The Manager's verification ran without this session's context; it does not replace yours. Check every finding, all severities, against the local code and callers: **Confirmed** (evidence supports it), **Refuted** (evidence disproves it; list it under `Dismissed` with the reason), or **Kept with caveat** (state the missing check). Treat BLOCKING findings adversarially.
+The Manager's verification ran without this session's context; it does not replace yours. Check every finding, all severities, against the local code and callers: **Confirmed**, **Refuted** (list under `Dismissed` with the reason) or **Unproven**, per `$codex-review` Step 5's proof rule. Treat BLOCKING findings adversarially.
 
 ## 6. Present
 
