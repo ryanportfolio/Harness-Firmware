@@ -53,8 +53,9 @@ Choose the review route before writing the prompt. Compare `.agents/skills/exter
 | Repository and scope | Pass with `--review` |
 |---|---|
 | External-review instructions verified against scope | Scope prompt naming its file, `--prompt-file` and `--expect-read` |
-| External-review instructions differ, or skill absent with design text or requested focus | Standalone scope prompt via `--prompt-file` |
-| Skill absent, ordinary review | Scope selector from Step 2 |
+| External-review instructions differ, or skill absent | Standalone scope prompt via `--prompt-file`, proof rule included |
+
+Never launch a bare scope selector: Codex's built-in rubric reports unproven findings and ignores the proof rule. Selector notes elsewhere apply only if the user asks for the built-in rubric.
 
 Use either a selector or a prompt. Keep `--expect-diff "<base> <head>"` (uncommitted: `--expect-diff "<head>"`) on every route.
 
