@@ -136,7 +136,9 @@ as parallel rounds.
    implements, verifies only its step; returns changed paths, commands/results, blockers.
    Can't edit Manager state or dispatch agents. Returns w/o promised artifacts, or says
    it's waiting on helpers → send it follow-up input via exposed agent tools, not new
-   round or failed audit.
+   round or failed audit. Runtime can't message a finished agent (Harness-Core `helper`)
+   → fresh executor, same brief + note of what's missing, same round, workspace as left;
+   record it in state; not a failed attempt.
 3. **Audit after execution stops.** Separate fresh agent gets prewritten auditor brief
    byte for byte, or by path if agent first checks recorded hash. Never rewrite after
    reading executor output; Plan defect → next round. Explicit user amendment → reconcile
@@ -167,8 +169,9 @@ never patched by Manager directly. Other repo-required pre-merge reviews still r
 per phase requested → phase ends after last accepted round: commit, open PR, run these
 reviews, record `Waiting: merge of <PR>` in state.
 Next phase: first round in fresh workspace from merged default branch; baseline there.
-Pick review route when first needed (tool review or phase end), not at task start: run
-only route's own preflight; don't read its scripts or internals.
+Pick review route when first needed (tool review or phase end), not at task start; then
+follow that route's SKILL.md in full, incl. every gate it requires (e.g. `opus-fullreview`
+proxy launcher check). Skip reading routes you don't pick.
 
 Rounds use native subagents; sidebar tasks no substitute. Fresh-agent tool by runtime:
 Codex `spawn_agent` + wait tool; Harness-Core `helper` (waits, returns reply; batch

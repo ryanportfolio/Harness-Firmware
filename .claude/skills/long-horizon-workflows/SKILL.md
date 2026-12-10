@@ -172,10 +172,12 @@ requires still run. One PR per phase requested → phase ends after last audited
 open PR, run these reviews, record `Waiting: merge of <PR>` in state file. Next phase plans
 first batch in fresh workspace from merged default branch; base taken there.
 
-Review route picked when first needed, not at task start: run only its own preflight, don't
-read its scripts. Main model not Claude → `codex-review`/`codex-fullreview` share its
+Review route picked when first needed, not at task start; then follow its SKILL.md in full,
+every gate included. Main model not Claude → `codex-review`/`codex-fullreview` share its
 vendor: review by a Claude reviewer instead (`opus-review`, or a read-only Claude agent such
-as Harness-Core `helper` on an Opus model) and say which.
+as Harness-Core `helper` on an Opus model) and say which. Helper route only after the
+`claude-review` fail-closed subscription preflight passes (`claude auth status`: claude.ai,
+firstParty, max; no `ANTHROPIC_*` routing variables); fails → no Claude review, say so.
 
 After compaction/restart or resuming a run: follow [recovery.md](references/recovery.md) before touching a round.
 

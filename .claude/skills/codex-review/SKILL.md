@@ -101,7 +101,7 @@ Cross-vendor does not mean correct: Codex hallucinates too, and it reviewed with
 - **Refuted**: checked and not real, drop it (optionally note under "checked and fine")
 - **Unproven**: no repro, or not caused by this change. Not a finding: no fix, no list, one count line in the report ("N unproven dropped"). A security, auth or data-loss concern without a repro is listed as unproven and put to the user; never fix it unasked.
 
-Evidence decides Confirmed vs Refuted, never how minor a finding seems. A wrong or impossible value your own check prints (negative total, NaN, a count that cannot happen) is a finding of its own, or goes under "checked and fine" with the reason it is acceptable; never leave it out of the report. Treat BLOCKING findings adversarially: try to refute each before accepting.
+Evidence decides Confirmed vs Refuted, never how minor a finding seems. A wrong or impossible value your own check prints (negative total, a count that cannot happen) on the changed code: if the change causes it, it is a finding; if it is acceptable, list it under "checked and fine" with the reason. Same bad value on base and head, or the check itself is broken (NaN from a wrong field): report it as a verification gap, not a finding. Never leave it out of the report. Treat BLOCKING findings adversarially: try to refute each before accepting.
 
 ## Step 6: Present
 

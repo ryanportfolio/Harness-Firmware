@@ -37,7 +37,7 @@ Omit any line with nothing to say.
 
 ## 2. Put it in place
 
-- History file the model may edit (Harness-Core `transcript.json`): keep the first user message unchanged, add the summary as one new assistant message after it, keep the current turn's items, drop the rest. Do not rewrite an old item's text in place; old items keep their ids. Write the file with the file-edit tool or a script that writes UTF-8, then read it back once to confirm it parses. State "compacted" only after that check.
+- History file the model may edit (Harness-Core `transcript.json`): first write a full copy of it, unchanged, next to the session's log (Harness-Core: `log/transcript.before-compact-<time>.json`), and name that path in the summary's `Verbatim:` line; no copy written → do not shorten. Then keep the first user message unchanged, add the summary as one new assistant message after it, keep every later user message that amends, narrows or revokes an earlier instruction or approval as a user message (unchanged, in order), keep the current turn's items, drop the rest. Do not rewrite an old item's text in place; old items keep their ids. Write the file with the file-edit tool or a script that writes UTF-8, then read it back once to confirm it parses. State "compacted" only after that check.
 - Runtime with a plain `/compact` (Codex) and no editable history: show the summary block, then tell the user to run the runtime's compact command or start a new session with the block pasted as its first message. Never claim history shrank.
 - Neither: show the block and say history was not changed.
 

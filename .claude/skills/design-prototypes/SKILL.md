@@ -27,7 +27,7 @@ For animation concepts, show key states or a compact storyboard when useful, and
 
 ## Review and present
 
-Inspect every generated result. Correct obvious copy errors, broken geometry, missing requirements, or alternatives that look effectively identical. Keep refinement targeted rather than regenerating endlessly. If you cannot view images, send them to a read-only vision check (a Codex run with the images attached, as in `redesign-concepts` step 5) and say which checks ran; OCR checks copy only, not layout. Never describe a layout you have not seen.
+Inspect every generated result. Correct obvious copy errors, broken geometry, missing requirements, or alternatives that look effectively identical. Keep refinement targeted rather than regenerating endlessly. If you cannot view images, send them to a read-only vision check (one codex-run call, `--role astra --sandbox read-only`, every image attached with `--image`, asking for a flaw list per image) and say which checks ran; OCR checks copy only, not layout. Never describe a layout you have not seen.
 
 Show the images inline with stable numbers and short names: the runtime's image output when it has one, else markdown image syntax `![NN name](<path>)`, never a plain link. Give each one a sentence explaining its main idea, then recommend one with a concrete reason. Keep commentary brief; the images should carry the decision. Retain accessible image paths and the generation prompts for subsequent refinement.
 

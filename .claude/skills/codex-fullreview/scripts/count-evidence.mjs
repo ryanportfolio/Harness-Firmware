@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 // Counts the Manager's sub-reviewer evidence in Codex session files. Node only, no dependencies.
 //
-//   node count-evidence.mjs <threadId> <sessions root> <brief marker or ""> <absolute Manager skill path>
+//   node count-evidence.mjs <threadId> <sessions root> <brief marker | --no-brief> <absolute Manager skill path>
+//
+// --no-brief stands in for an empty marker: Windows PowerShell 5.1 drops an empty "" argument.
 //
 // Prints one summary object, one line per spawn call (task, fork_turns, model, effort) and one
 // line per skill-read candidate. Exit 2 when the Manager's session file is missing.
@@ -11,7 +13,7 @@ import path from "node:path";
 const [sid, root, rawMarker, managerSkill] = process.argv.slice(2);
 if (!sid || !root) throw new Error("Usage: node count-evidence.mjs <threadId> <sessions root> <brief marker> <Manager skill path>");
 if (!managerSkill) throw new Error("Pass the absolute Manager skill path from the manifest");
-const marker = (rawMarker ?? "").trim();
+const marker = rawMarker === "--no-brief" ? "" : (rawMarker ?? "").trim();
 
 const files = [];
 const walk = (d) => {

@@ -13,7 +13,8 @@ This format was confirmed on codex-cli 0.156.0: spawn calls and spawned children
 
 ```bash
 SID=$(node -p "require(process.argv[1]).threadId" "$RUN/codex/result.json")
-node "<this skill's folder>/scripts/count-evidence.mjs" "$SID" "${CODEX_HOME:-$HOME/.codex}/sessions" "$(head -n 1 "$RUN/brief.md" 2>/dev/null)" "$MANAGER_SKILL"
+MARKER=$(head -n 1 "$RUN/brief.md" 2>/dev/null)
+node "$COUNTER" "$SID" "${CODEX_HOME:-$HOME/.codex}/sessions" "${MARKER:---no-brief}" "$MANAGER_SKILL"
 ```
 
-The script takes its four arguments in that order from any shell (PowerShell, Python `subprocess`, Git Bash); pass `""` for the marker when there is no brief. Run it by path; never copy its code into a `node -e` string or a new file.
+`$COUNTER` comes from the same trusted source Step 1 chose for `$RUNNER`, never from the reviewed checkout (a reviewed change can edit it, and it runs with your permissions): default branch → `MSYS_NO_PATHCONV=1 git show origin/main:.claude/skills/codex-fullreview/scripts/count-evidence.mjs > "$RUN/count-evidence.mjs"` and use that file (empty or absent there → next source); installed skill outside the checkout → its `scripts/count-evidence.mjs`; user install → `~/.claude/skills/codex-fullreview/scripts/count-evidence.mjs`. Record the source in the metadata. The script takes its four arguments in that order from any shell (PowerShell, Python `subprocess`, Git Bash); with no brief pass `--no-brief`, never `""` (Windows PowerShell 5.1 drops an empty argument). Run it by path; never copy its code into a `node -e` string.
