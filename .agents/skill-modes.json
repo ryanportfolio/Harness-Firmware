@@ -49,6 +49,7 @@
     "servers": "native",
     "session-hub": "native",
     "showpiece": "native",
+    "smart-compact": "native",
     "sync-starter": "native",
     "ui-quality": "native",
     "untangle": "native",

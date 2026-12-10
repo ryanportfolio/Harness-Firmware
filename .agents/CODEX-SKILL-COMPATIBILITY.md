@@ -23,7 +23,7 @@ for comparison, backup, reconciliation, and discovery checks.
 | Status | Skills |
 |---|---|
 | Native | `addskill`, `babysit-ci`, `brainstorming`, `bro`, `caveman`, `enhance-prompt`, `external-review`, `fable-mode`, `forge-repo-ui-skill`, `handoff-audit`, `recall`, `refine`, `servers`, `session-hub`, `showpiece`, `wrapup`, `writing`, `writing-plans` |
-| Adapted | `apply-firmware`, `astra-review`, `claude-review`, `codex-review`, `deep-plan`, `init-project`, `lab`, `optimize-context`, `opus-fullreview`, `sync-starter` |
+| Adapted | `apply-firmware`, `astra-review`, `claude-review`, `codex-review`, `deep-plan`, `init-project`, `lab`, `optimize-context`, `opus-fullreview`, `smart-compact`, `sync-starter` |
 | Capability-gated | `advocate`, `arena`, `cache-loop`, `climb-loop`, `conversion-ux`, `dare`, `design-prototypes`, `impartial-review`, `jeeves`, `long-horizon`, `motion-design`, `perf-loop`, `product-walkthrough`, `redesign-concepts`, `security-loop`, `seo-loop`, `ui-quality`, `untangle`, `user-walk`, `why`, `wow-animation`, `wow-loop` |
 | Dangerous | `adopt-repo`, `merge` |
 | Claude-only | `astra-fullreview`, `codex-fullreview`, `codex-image-gen`, `coordinate`, `gauntlet`, `long-horizon-lite`, `long-horizon-workflows` |
@@ -43,6 +43,8 @@ for comparison, backup, reconciliation, and discovery checks.
 `climb-loop` judges through child processes, not agent tools: Sol and Astra run as read-only `codex exec` processes and Opus runs through Claude CLI behind the `claude-review` fail-closed subscription preflight. From Codex only the Opus seat is cross-vendor; without it the council is Sol and Astra only, and the result must say it shares this session's vendor. Its judged hill needs headed Chrome for captures, plus process and network approval for the local server and browser launches; without a browser it says the judged hill cannot run. Its scripted hill needs only the project's own test runner.
 
 `merge` is user-invoked only (typed `$merge` or `/merge`) and pushes, opens PRs and squash-merges, so it is classified Dangerous. Its `.agents` version serves both Codex and Antigravity (Gemini 4 Neon) leads and swaps the Claude version's Codex loop for: three fresh same-vendor self-reviewers (plus an optional Gemini seat for a Codex lead), then `codex-review`, then Claude Opus through Claude CLI (`opus-fullreview` for round one, then `opus-review` reruns, or `claude-review` with Opus when `opus-review` is not installed), with `codex-review` again after each Opus round that pushed fixes. Each review runs under its own fail-closed preflight. With no exposed agent tools it says so and skips to `codex-review`; the Codex and Opus reviews still run in full.
+
+`smart-compact` is Codex-only as a skill: Claude Code runs the plugin in `.claude/skills/smart-compact/`, which has no `SKILL.md` so it never shadows the plugin's `/smart-compact` command. The Codex skill writes the same priority-ordered summary itself and replaces history only where the runtime lets the model edit it; otherwise it hands the summary to the user and says history was not changed.
 
 `design-prototypes` and `redesign-concepts` need an exposed image generation tool; without one, say so and offer the prompts instead of drawing images in code. `codex-image-gen` is Claude-only: it drives Codex's image tool through `codex exec` from Claude Code, while a Codex session calls its built-in image tool directly.
 

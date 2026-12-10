@@ -102,7 +102,7 @@ A second opinion is not automatically correct. The reviewer can hallucinate, and
 - **Refuted:** checked and not real; drop it, optionally noting it under "checked and fine".
 - **Unproven:** no repro, or not caused by this change. Not a finding: no fix, no list, one count line in the report ("N unproven dropped"). A security, auth or data-loss concern without a repro is listed as unproven and put to the user; never fix it unasked.
 
-Evidence decides Confirmed vs Refuted, never how minor a finding seems. Treat BLOCKING findings adversarially: try to refute each before accepting it.
+Evidence decides Confirmed vs Refuted, never how minor a finding seems. A wrong or impossible value your own check prints (negative total, a count that cannot happen) on the changed code: if the change causes it, it is a finding; if it is acceptable, list it under "checked and fine" with the reason. Same bad value on base and head, or the check itself is broken (NaN from a wrong field): report it as a verification gap, not a finding. Never leave it out of the report. Treat BLOCKING findings adversarially: try to refute each before accepting it.
 
 ## Step 6: Present
 
