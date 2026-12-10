@@ -329,6 +329,21 @@ condensed.
 
 ### Changed
 
+- Skill fixes from test runs in a non-Claude agent harness (GPT lead, `helper`
+  sub-agents, no image viewing). `long-horizon` and `long-horizon-workflows`
+  keep repeated control steps in saved scripts, edit the state file by
+  section heading, and pick the review route only when it is needed;
+  `long-horizon` points small and medium work to `long-horizon-lite`, and
+  `long-horizon-workflows` names the fresh-agent tool for each runtime and a
+  Claude reviewer when the lead is not Claude. `codex-fullreview` ships its
+  session evidence counter as `scripts/count-evidence.mjs` instead of an
+  inline `node -e` block. `codex-review` reports wrong values its own repro
+  prints and gives a Windows detached launch. `codex-image-gen`,
+  `design-prototypes` and `redesign-concepts` say what to do without an image
+  viewer. `merge` and `opus-fullreview` fall back to the installed
+  `impartial-review` copy. `fable-mode` runs the project's own test command
+  once in the real tree. A Codex `smart-compact` skill writes the
+  `/smart-compact` summary where Claude Code's plugin is not available.
 - Design reviews focus on decisions and guarantees from the first pass.
   Codex review reports verify patch access, and Opus full review can dispatch
   read-only reviewers.

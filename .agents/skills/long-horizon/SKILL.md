@@ -103,8 +103,12 @@ as parallel rounds.
    separate round's changes from existing work. Before spawning executor, save versioned
    auditor brief (pre-register) from contract, scope, checks, baseline identity, raw
    artifact paths; record path, content hash. Write state/briefs via file-edit tool;
-   shell/script strings drop backslashes, backticks. Re-read each saved brief before
-   dispatch. Every brief: worker appends each long-lived process it starts (pid, port,
+   shell/script strings drop backslashes, backticks. Each repeated control step
+   (baseline, freeze + hash brief, worktree, integrate, state append) → one script in
+   `<taskDir>/manager/`, written once w/ file-edit tool, run by path w/ round id; never
+   paste long control code into a shell string (quoting errors cost turns). Scripts edit
+   state.md by section heading, never whole-file regex; re-read Contract block after each
+   state write. Re-read each saved brief before dispatch. Every brief: worker appends each long-lived process it starts (pid, port,
    command) to `processes.log` in task dir. Hours-long jobs: brief has executor check between
    batches that workspaces still whole (`git worktree list`, sentinel file); mismatch →
    stop, report, don't rebuild. Evidence from other revision (line numbers, patch map)
@@ -163,9 +167,13 @@ never patched by Manager directly. Other repo-required pre-merge reviews still r
 per phase requested → phase ends after last accepted round: commit, open PR, run these
 reviews, record `Waiting: merge of <PR>` in state.
 Next phase: first round in fresh workspace from merged default branch; baseline there.
+Pick review route when first needed (tool review or phase end), not at task start: run
+only route's own preflight; don't read its scripts or internals.
 
-Rounds use native subagents; sidebar tasks no substitute. Wait via exposed wait tools,
-bounded. Check live status before re-dispatch. Respect concurrency; release finished
+Rounds use native subagents; sidebar tasks no substitute. Fresh-agent tool by runtime:
+Codex `spawn_agent` + wait tool; Harness-Core `helper` (waits, returns reply; batch
+executors → several `helper` calls in one turn, or `wait: false` and reply arrives as
+next message: end turn w/ no tool call, no status text). Wait via exposed wait tools, bounded. Check live status before re-dispatch. Respect concurrency; release finished
 agents if supported. While waiting, Manager may inspect evidence, organize work; never edit files in executor's scope.
 
 ## Audit contract
