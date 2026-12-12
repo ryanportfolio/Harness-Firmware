@@ -329,6 +329,10 @@ condensed.
 
 ### Changed
 
+- Astra runs pin `gpt-6.3-astra` in place of `gpt-6.2-astra`. The pin lives in
+  `.claude/scripts/codex-run/models.json`, so every skill that runs
+  `--role astra` picks it up. Needs Codex CLI 0.177.3 or newer; older versions
+  do not list the model.
 - Skill fixes from test runs in a non-Claude agent harness (GPT lead, `helper`
   sub-agents, no image viewing). `long-horizon` and `long-horizon-workflows`
   keep repeated control steps in saved scripts, edit the state file by
