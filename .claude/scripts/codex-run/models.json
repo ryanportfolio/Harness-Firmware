@@ -3,6 +3,6 @@
   "roles": {
     "sol": { "model": "gpt-6.2-sol", "effort": "high" },
     "sol-prev": { "model": "gpt-6.1-sol", "effort": "high" },
-    "astra": { "model": "gpt-6.2-astra", "effort": "medium" }
+    "astra": { "model": "gpt-6.3-astra", "effort": "medium" }
   }
 }
