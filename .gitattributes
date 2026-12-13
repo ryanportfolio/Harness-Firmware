@@ -4,3 +4,7 @@
 # Workflow and issue-template YAML stays LF. A Windows checkout that rewrites it
 # to CRLF produces a whole-file diff for everyone with core.autocrlf off.
 *.yml text eol=lf
+
+# Keep skill byte counts identical on Windows and CI for the 20,000-byte limit.
+.claude/skills/*/SKILL.md text eol=lf
+.agents/skills/*/SKILL.md text eol=lf
