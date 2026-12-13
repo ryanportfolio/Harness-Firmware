@@ -515,6 +515,12 @@ condensed.
 
 ### Fixed
 
+- Git now checks out Claude and Codex `SKILL.md` files with LF line endings
+  on Windows, keeping their byte counts consistent with CI. Pulling this
+  change can leave existing files in CRLF. If the size check still fails,
+  open each flagged file in your editor, switch its line endings from CRLF
+  to LF, save it and rerun `node .claude/scripts/check-skill-size.mjs`.
+  Files that still reach 20,000 bytes need to be shortened.
 - `init-project`'s project brief no longer points at a missing claim or an already-shipped smallest version: part 1 marks a missing claim to settle before the first build, the proof-check line is left out once the smallest version shipped, and the `First build` line in `CLAUDE.md` stays until nothing in the brief is left to build.
 - The evaluation record used by `addskill` and `refine` (`evaluation.md`) no
   longer lets a result inside run-to-run variation fit both `NOT VERIFIED` and
