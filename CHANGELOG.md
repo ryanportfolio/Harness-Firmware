@@ -13,6 +13,11 @@ condensed.
 
 ### Added
 
+- Use `$conductor` in Codex or `/conductor` in Claude Code to lead an
+  unattended build. The lead records delegated decisions, coordinates
+  parallel work and checks for stalled tasks every 15 minutes by default.
+  Scheduled recovery requires T3 and a running host. Starting a build
+  grants no permission to publish or merge.
 - An optional Gemini 4 Neon reviewer in the self-review step of `/merge` and
   `$merge`. When Antigravity (`agy`) and the `agy-run` runner are installed and
   signed in, the skill sends the PR diff to Gemini alongside the other
