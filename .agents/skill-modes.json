@@ -18,6 +18,7 @@
     "codex-fullreview": "disabled",
     "codex-image-gen": "disabled",
     "codex-review": "native",
+    "conductor": "native",
     "conversion-ux": "native",
     "coordinate": "disabled",
     "dare": "native",

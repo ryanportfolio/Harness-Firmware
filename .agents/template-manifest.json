@@ -50,7 +50,7 @@
         "id": "discipline",
         "label": "Quality disciplines",
         "description": "Planning, review, and dependable long-form execution",
-        "skills": ["brainstorming", "deep-plan", "writing-plans", "impartial-review", "perf-loop", "climb-loop", "security-loop", "untangle", "long-horizon", "long-horizon-lite", "long-horizon-workflows", "babysit-ci", "codex-review", "external-review", "astra-review", "codex-fullreview", "opus-fullreview", "astra-fullreview", "merge", "claude-review", "dare", "gauntlet"]
+        "skills": ["brainstorming", "deep-plan", "writing-plans", "impartial-review", "perf-loop", "climb-loop", "security-loop", "untangle", "long-horizon", "long-horizon-lite", "long-horizon-workflows", "conductor", "babysit-ci", "codex-review", "external-review", "astra-review", "codex-fullreview", "opus-fullreview", "astra-fullreview", "merge", "claude-review", "dare", "gauntlet"]
       },
       {
         "id": "specialist",
@@ -68,6 +68,7 @@
       "climb-loop": ["codex-review", "astra-review", "claude-review"],
       "codex-fullreview": ["impartial-review"],
       "codex-review": ["external-review"],
+      "conductor": ["why"],
       "conversion-ux": ["ui-quality"],
       "dare": ["fable-mode", "writing-plans"],
       "deep-plan": ["why"],
