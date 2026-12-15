@@ -1,0 +1,12 @@
+# Review rules: triage + fixing (Steps 2-4)
+
+- **No edits, commits or pushes while any reviewer runs:** reviewers read the working tree too.
+- **Verify** each finding yourself (rerun reproduction or read code); reviewer's word ≠ proof.
+- **Triage:** confirmed (reproduced, caused by this PR, per `codex-review` Step 5) BLOCKING / SHOULD-FIX → fix. Unproven (no repro) → count only, no fix; security/auth/data loss → list as unproven, ask user. Confirmed NITPICK → never fixed in loop: 1 `won't fix` line in PR body, no follow-up task, never triggers a rerun. Refuted → drop, list under "checked and fine". Fix needs user decision (behavior change, tradeoff, scope growth) → ask; user may waive, record waiver.
+- **Scope:** re-grade each confirmed finding by the scope rule (Step 2 brief, [self-review-brief.md](self-review-brief.md)), whatever label reviewer gave. Prefer fix that deletes or narrows code over new guard, option, cache or helper. Before each push: `git diff --shortstat <merge-base> HEAD` vs before the round; grew more than its BLOCKING / SHOULD-FIX fixes need → cut first.
+- **Churn check, before each fix commit:** ask yourself, either one = churn: does this fix rewrite lines an earlier round's fix already changed (sooner on a small PR, under ~100 changed lines)? Did 2 rounds in a row find new problems in this area? Churn → stop polishing that area. Fix there only a reproduced BLOCKING / SHOULD-FIX, smallest form (cut back before adding); rest → `won't fix` line. Decide yourself, don't ask user; note it in report.
+- **Fix commit:** fix at cause, rerun relevant local checks, one commit per step naming its findings, push (except Step 4's large-fix path). 0 confirmed → no commit. Leave unrelated work alone.
+
+## Self-check before each Opus rerun (Step 4)
+
+Opus round found something → after fixing, before push: check for related cases of the same bug kind (same input class, same pattern, same missing guard), only in files this PR changed and only the same demonstrated failure; each one found goes through Triage like any finding (reproduced, BLOCKING / SHOULD-FIX); one this PR didn't cause still gets fixed when the fix is small, else 1 report line for user; fixes go in same commit. Large fixes (new module or code path, rewrite of a core function, or fix delta bigger than the original change in that area) → commit locally, no push; run full Step 2 (new packet) on that head; its fixes = 2nd commit; push both together. Rerun budget unchanged.
