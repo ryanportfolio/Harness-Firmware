@@ -2,6 +2,35 @@
 
 Step 3 of [../SKILL.md](../SKILL.md) chooses the route. Use these examples to launch it.
 
+## Runner resolution (Step 0)
+
+The reviewed change can edit the runner, and the runner executes with your permissions before Codex's read-only sandbox exists. Create a new `$RUN` before choosing either fallback or primary runner. Resolve `$RUNNER` in this order:
+
+1. Fresh default branch: copy non-empty `codex-run.mjs` and `models.json` into this run's `$RUN/runner`, outside `--out`. Check both copies before running.
+2. Default branch has no runner: use the installed skill's runner only when its resolved directory is outside the reviewed checkout and contains both non-empty files.
+3. Neither: the user's own install at `~/.claude/scripts/codex-run/` with both files present.
+4. None of these: stop and tell the user. Only if the user confirms the reviewed change is their own trusted work may the checkout's copy run, and the report must say so.
+
+Record the runner source (default branch with its SHA, installed skill's runner with its path, user install, or reviewed checkout on the user's confirmation) in the manifest and the report. Runner docs: `.claude/scripts/codex-run/README.md`.
+
+## Launch details (Step 3)
+
+- Run from the repository root (or pass `--cd <repo>`). The runner writes into a new subdirectory, `--out "$RUN/codex"`, and refuses a non-empty one; the manifest and prompt live in `$RUN`, outside `--out`. Record the resolved scope in the manifest before choosing the launch path.
+- Route table:
+
+| Repository and scope | Pass with `--review` |
+|---|---|
+| External-review instructions verified against scope | Scope prompt naming its file, proof rule included, `--prompt-file` and `--expect-read` |
+| External-review instructions differ, or skill absent | Standalone scope prompt via `--prompt-file`, proof rule included |
+
+- Use either a selector or a prompt.
+- Runner defaults: sandbox `read-only` (passed explicitly and checked in the rollout), user hooks, plugins, apps and MCP servers off for the run, `--timeout-min 30`, and the `--json` event stream.
+- Background launch: run the runner through Bash `run_in_background` (another runtime: any background or detached launch its shell supports) and poll `$RUN/codex/status.json` (first written after 30 s; `running`, then `done` or `failed`) with bounded waits. Stall handling: [failed-run.md](failed-run.md).
+- Manifest (`$RUN/manifest.md`) fields: run ID, absolute workspace, requested scope, resolved base/head SHAs, launch path (external-review, standalone prompt, or selector), requested role/model/effort, and start time. Scope-specific additions: [scope-details.md](scope-details.md).
+- Effort: default `high`; for a broad diff, `medium` is a planning option only when the user did not explicitly select effort. Astra retains its own medium default. State the selected setting before launch; runtime duration is not predictable from file count alone.
+
+## Example
+
 For example, a branch diff in a POSIX shell, run from the repository root:
 
 ```bash

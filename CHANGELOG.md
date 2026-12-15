@@ -334,6 +334,17 @@ condensed.
 
 ### Changed
 
+- `codex-review`, `codex-fullreview`, `merge` and `why` have shorter skill
+  bodies: about 8,100, 8,300, 7,900 and 5,100 characters, down from 17,500,
+  19,800, 18,100 and 10,900. The Codex ports of `codex-review` and `merge`
+  shrank the same way. Claude Code puts the body of every skill used in a
+  session back into context after each compaction, so a shorter body costs
+  less there. Each body keeps the ordered steps, the commands for a normal
+  run and every safety, approval and quota rule. Rare branches, failure
+  handling, reviewer briefs and report templates moved to `references/`
+  files, each named in the body with the condition that calls for it. No rule
+  was removed. Some references are read on every run, so the cost of one
+  run did not fall by the same amount.
 - Astra runs pin `gpt-6.3-astra` in place of `gpt-6.2-astra`. The pin lives in
   `.claude/scripts/codex-run/models.json`, so every skill that runs
   `--role astra` picks it up. Needs Codex CLI 0.177.3 or newer; older versions
