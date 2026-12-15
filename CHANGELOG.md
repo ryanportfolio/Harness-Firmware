@@ -335,7 +335,7 @@ condensed.
 ### Changed
 
 - `codex-review`, `codex-fullreview`, `merge` and `why` have shorter skill
-  bodies: about 8,400, 8,600, 8,900 and 5,100 characters, down from 17,500,
+  bodies: about 8,700, 8,600, 8,900 and 5,100 characters, down from 17,500,
   19,800, 18,100 and 10,900. The Codex ports of `codex-review` and `merge`
   shrank the same way. Claude Code puts the body of every skill used in a
   session back into context after each compaction, so a shorter body costs

@@ -45,9 +45,9 @@ Mandatory read before launching: [references/launch-example.md](references/launc
 
 Preserve least privilege; do not bypass approvals or sandbox protections for the reviewer. The one exception is auto-approving a user-approved browser MCP server (below). The reviewer is a leaf: it must not dispatch a review of its own.
 
-**Launch in the background only.** Start the runner as a background or detached process; a foreground shell call can hit the runtime's command timeout and take the review with it. Poll `$RUN/codex/status.json` with bounded waits. Stalled → kill only this run's process tree (pid in `$RUN/codex/pid`); stall or failure → [references/failed-run.md](references/failed-run.md).
+**Launch in the background only.** Start the runner as a background or detached process; a foreground shell call can hit the runtime's command timeout and take the review with it. Poll `$RUN/codex/status.json` with bounded waits. Log silence alone does not prove a stall. Stalled past the agreed timeout → kill only this run's process tree (pid in `$RUN/codex/pid`); stall or failure → [references/failed-run.md](references/failed-run.md).
 
-Before launch write `$RUN/manifest.md`: run ID, absolute workspace, requested scope, base and head SHAs, launch path, requested role, model and effort, start time. Exclude task-owned report artifacts. Do not silently expand scope to unrelated changes.
+Before launch write `$RUN/manifest.md`: run ID, absolute workspace, requested scope, base and head SHAs, launch path, requested role, model and effort, start time. Branch or commit scope: also the dirty path count from `git status --porcelain --untracked-files=all`; with a dirty tree, state that uncommitted edits are outside the reviewed scope. Exclude task-owned report artifacts. Do not silently expand scope to unrelated changes.
 
 **Live browser, when the user asks for or approves one.** Mandatory read before such a run: [references/live-browser.md](references/live-browser.md). Give the reviewer a fresh throwaway profile on local or test URLs only, never a signed-in or production app, and say in the prompt not to submit forms or change data.
 

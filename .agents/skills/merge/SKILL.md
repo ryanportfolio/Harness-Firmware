@@ -59,7 +59,7 @@ Record PR number, target, head SHA.
 
 ## Review rules (Steps 2-4)
 
-No edits, commits or pushes while any reviewer runs. Verify each finding yourself; reviewer's word ≠ proof. Before first triage of each PR → read [references/findings.md](references/findings.md). Fix confirmed BLOCKING / SHOULD-FIX, never NITPICK; unproven security/auth/data loss → ask user.
+No edits, commits or pushes while any reviewer runs. Verify each finding yourself; reviewer's word ≠ proof. Before triaging or fixing in any round → read [references/findings.md](references/findings.md). Fix confirmed BLOCKING / SHOULD-FIX, never NITPICK; unproven security/auth/data loss → ask user.
 
 ## Step 2: Self-review
 
@@ -77,7 +77,7 @@ Each round: `git fetch origin <target>`, scope = full PR diff from `git merge-ba
 
 1. Round 1: `$opus-fullreview`, 1 run.
 2. Reruns: after any pushed commit or other head move → Step 3 on new head, then 1 `$opus-review` (or `$claude-review` with Opus), full PR diff.
-3. Fixes → Review rules; large fixes → full Step 2 again before push.
+3. Fixes → Review rules + self-check in [references/findings.md](references/findings.md); large fixes → full Step 2 again before push.
 
 **Loop end.** Pass = latest round, on current head, confirmed 0 BLOCKING / SHOULD-FIX (waived excluded). Round 1 passes → no rerun.
 
