@@ -43,7 +43,7 @@ Preserve least privilege; do not bypass approvals or sandbox protections for the
 
 ## Step 4: Collect and bind evidence
 
-Read `$RUN/codex/result.json` after exit. Accept `$RUN/codex/last.md` only when `ok: true`, the source manifest still matches the reviewed state, and required reviewers completed. Otherwise report incomplete coverage and retain independently verified findings without counting the run as a full review. If `observed` is null or `warnings` says unverified, label the model as requested but unverified; never infer a resolved model from the entrypoint title.
+Read `$RUN/codex/result.json` after exit. Accept `$RUN/codex/last.md` only when `ok: true`, the source manifest still matches the reviewed state, and required reviewers completed. Otherwise report incomplete coverage and retain independently verified findings without counting the run as a full review. A successful process that could not inspect code or run required checks has an incomplete review: disclose the missing coverage; a check that needs writes, installs, or network is unavailable, not passed. Sandbox or network failures do not by themselves establish a code defect or a passing gate. If `observed` is null or `warnings` says unverified, label the model as requested but unverified; never infer a resolved model from the entrypoint title.
 
 **Mandatory read before counting:** [references/session-evidence.md](references/session-evidence.md): what to record, evidence sources, counting script, rules for reviewers, intent reviewer, skill load, scope identity. Tool-call evidence comes from session files only. Zero spawned children = no sub-reviewers ran; say so plainly.
 

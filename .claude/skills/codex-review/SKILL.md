@@ -18,7 +18,7 @@ Never run the reviewed checkout's `.claude/scripts/codex-run/codex-run.mjs` unle
 
 `node "$RUNNER" --preflight` (JSON, costs no usage). Do not probe models by spending usage.
 
-- `ready` true: record route in manifest. `cli` other than 0.171.0 → read [references/preflight.md](references/preflight.md) before launch.
+- `ready` true: record route (ChatGPT login or gateway) in manifest, add no caveat; a configured gateway carries the requests, whatever the login line says. `cli` other than 0.171.0 → read [references/preflight.md](references/preflight.md) before launch.
 - `ready` false (exit 1): stop before inference and ask the user to log in through their own terminal.
 - The gateway is the user's own setup and its billing is their choice; never add, change or switch a provider, key or paid credits yourself, and never print credentials.
 
@@ -56,7 +56,7 @@ Effort `high`; broad diff → `medium` only when the user did not explicitly sel
 
 Accept a report only after the runner exits, `$RUN/codex/result.json` has `ok: true`, the report is non-empty in this run's newly created directory, and the source manifest still matches the reviewed state. Mandatory read: [references/rollout-evidence.md](references/rollout-evidence.md) (fields, evidence rules, what to record).
 
-A failed `ok`, an empty report, or changed source means the review is failed or stale, not clean. Surface `errors` and `stderr.log` with secrets redacted.
+A failed `ok`, an empty report, or changed source means the review is failed or stale, not clean. Surface `errors` and `stderr.log` with secrets redacted. A successful process that could not inspect code or run required checks has an incomplete review: retain useful findings but disclose missing coverage. Sandbox or network failures do not by themselves establish a code defect or a passing gate.
 
 A failed run gets one automatic retry before you ask. The retry needs no further permission and uses a new run directory and `--out`; mandatory read on any failure: [references/failed-run.md](references/failed-run.md). On `model_rejected`, never drop `--role` or `--model`; when the user chose the model, or no single newer Sol appears, skip the retry and ask which model to use. Changed source: no retry; report stale. If the retry fails too, stop, report both attempts with their `reason` and errors, and ask; any further run needs user agreement.
 
