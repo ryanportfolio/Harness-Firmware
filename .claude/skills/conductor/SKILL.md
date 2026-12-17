@@ -3,52 +3,47 @@ name: conductor
 description: "Unattended builds across compactions with parallel workers and 15-minute recovery checks in T3. Use for 'keep building while I sleep' or /conductor."
 ---
 
-# Lead an unattended build
+# One lead per build
 
-Start only when the user asks for unattended execution of a concrete goal. Discussing, creating or inspecting this skill never activates it. Status is read-only. Resume a paused run only on a new user request. An explicit build stop applies to the whole team.
+Start only when the user requests unattended work toward a concrete goal. Discussion, creation and inspection never activate it. Status is read-only. An explicit build stop applies to the whole team. Resume paused runs only on a new user request. Ordinary verified rounds use /long-horizon if available.
 
-Example request
+Default to finite work. Only an explicit user instruction to keep repeating the work makes it recurring. A recovery timer alone grants no repeats.
 
-> /conductor start. Finish the export milestone while I sleep. Decide engineering tradeoffs and log them. Use Opus, Neon and fresh Astra agents as needed. Repeat reviews on my existing subscriptions for this build. Stop before publishing.
+Check tools, models, lead and live work. Use private shared storage outside checkouts. Prefer `<project-artifacts>/conductor/`, else `~/.harness/conductor/<environmentId>/<projectId>/` in T3 or `~/.harness/conductor/<SHA256 of absolute Git common directory>/` locally.
 
-## Establish one lead
+Check existing runs. Reuse absolute path across branches. Create `<milestone>/` exclusively (lowercase ASCII, digits, hyphens). Reconcile collisions. Never displace a live lead or infer abandonment from age.
 
-- Identify goal, acceptance evidence, scope, deadline or budget if given, and actions reserved to user. Infer from current conversation. Never import permission from another build, example, worker or scheduled prompt.
-- Check actual tools, model availability, running work and existing lead. For ordinary verified rounds without unattended coordination, use /long-horizon if available.
-- Resolve one private shared directory outside checkouts. Use configured project artifact directory plus `conductor/`. Otherwise use `~/.harness/conductor/<environmentId>/<projectId>/` in T3, or `~/.harness/conductor/<sha256 of absolute Git common directory>/` for local Git. Without stable identity or shared access, stay in foreground.
-- Before creating anything, check existing run directories and the lead thread for this milestone. Resume from the recorded absolute path across branches. For new work, exclusively create a child directory named for the milestone (lowercase ASCII words and digits separated by hyphens). On collision, reconcile. Never take over a live lead or infer abandonment from age alone. Include absolute path in thread, timer and every brief.
-- If shared storage or same-thread scheduling is missing, disclose the gap and continue available foreground work. Never promise unattended recovery, install background services or substitute a different cadence silently.
+## Before dispatch
 
-## Write before dispatch
+Lead maintains [checkpoints](references/checkpoints.md) with Python 3.10+. Without the helper or interpreter, disclose the gap and continue authorized foreground work only. Keep one short authority and stop record (`OWNER.md`) and one current handoff (`STATE.md`). Keep detailed evidence separately. Exclude secrets, private inputs and raw transcripts.
 
-Lead maintains five files. Keep credentials, private inputs and raw transcripts out. Use normal prose for human handovers.
+Share the absolute path in thread, timer and briefs. A request for unattended execution authorizes one [T3 recovery timer](references/t3.md) for this run, including finite work, every 15 minutes unless the user overrides or declines it. Never repeat completed work without explicit permission. Without stable identity, shared records or same-thread scheduling, report gaps and continue authorized foreground work only.
 
-| File | Contents |
-| --- | --- |
-| OWNER.md | Dated, relevant user words and source pointers, scope, repeat permissions, exclusions, amendments and expiry. Preserve original grant. |
-| BUILD.md | Goal and rationale, acceptance checks, project rules, decision authority, capacity, wake and shutdown steps. Include enough to resume without this skill loaded. |
-| STATE.md | Run key, lead identity, active/paused/stopped/done, saved timer ID and verification, current revisions, verified evidence, queue with dependencies, blockers, next actions and wake paths. |
-| TEAM.md | Worker IDs/links, roles, paths, write ownership, resource reservations, assigned checks, watches and integration owner. |
-| DECISIONS.md | Append each question otherwise sent to user, alternatives, evidence, independent objections, choice, reason, downside, rollback and follow-up. Label delegated decisions and cite authority. |
+## Choose the next action
 
-Each worker owns only its `work/<key>.md` journal among shared records. Capture revision, edits, checks, evidence paths, pending action and resources. Give existing and new workers current guide path, stop rules and their brief. Verify access or relay sanitized instructions and collect reports directly. Propagate amendments promptly.
+At every wake, recovery and handoff, check authority, stops and live work first. **Starting fresh with today's evidence, what would best advance the user's goal within the remaining budget?** Treat the previous suggestion as an option. Before choosing more work, compare its likely value and cost with a materially different authorized approach, if available.
 
-## Start recovery
-
-After writing the records, follow [T3 recovery](references/t3.md) to set up one check in the lead thread every 15 minutes unless the user specifies otherwise. Never arm a timer without authorization for recurring work. Verify it before claiming recovery is active. On a scheduled turn, use the stored ID only and skip setup. For an interactive resume, reconcile live work and changed permissions before reactivating.
+- Count verified progress toward acceptance, a useful negative finding, or a blocker cleared for a specific decision. Activity counts alone prove little. Keep productive multi-step work through its next meaningful check. Elapsed wakes alone never justify a restart.
+- Before an optional follow-up, name the decision, what evidence could change it and when to stop. If no plausible result changes the decision, skip it. After decisive failure or a verified stall, change approach within the grant without waiting for user intervention. Reopen a rejected path only with new evidence or a different mechanism.
+- Bundle routine fixes, checks and reporting with the work. Reuse verified evidence only while relevant inputs and assumptions still match. Recheck affected claims and run every required gate. Never skip a user requirement, interrupt a live writer or expand authority to pursue a better idea.
+- Report meaningful changes only. Lead with the outcome against the user's goal, then the decision, uncertainty and next action. Include the cost or tradeoff that changed the choice. Skip unchanged recaps.
 
 ## Keep work moving
 
-1. Start ready work immediately. Timer covers interruptions. Never wait for a tick between tasks. Break goal into independent changes with owners, dependencies, allowed files, evidence and handoff. Give fresh agents self-contained briefs through Agent without inherited conversation. Use T3 delegation where required for another provider. Follow runtime rules for separate checkouts, top-level threads and waits.
-2. Parallelize independent work. Isolate writers by files or worktrees. Workers decide when to run their own checks. Coordinate real shared limits, count active and reserved capacity once, include helper processes, release promptly. Serialize only actual conflicts. Never stop another team's jobs.
-3. Decide routine in-scope questions and log those the user would have received. For consequential choices already delegated by the user, use only the independent critique step of /why. Give one fresh read-only reviewer the proposal and minimal context. Check objections against evidence. Log the decision and its original grant, then proceed within that grant, including supported refinements. This is a delegated decision, outside the self-run mode for recommendations awaiting a user answer. A reviewer cannot grant permission or sign for the user. If the grant is unclear, the required critique is unavailable or a gate still requires the user, park that choice and advance independent work.
-4. Honor explicit build-wide reuse and rerun permission without repeated prompts or invented call caps. Verify requested models and routing. Use actual Claude for Opus. If a named provider is unavailable, report it and advance unrelated work. Respect provider limits and remaining quota. Stagger transient retries and work elsewhere meanwhile. Never silently switch models, bypass hard limits or add spend. Preserve required review, testing and merge rules. The skill itself grants no publication, merge mode, destructive action, account change or waiver.
-5. Inspect actual changes and check evidence against current revision and scope. Recheck affected claims after changes. Never weaken a failing check. Assign one integrator per authorized change. Update state before dispatch, after each decision or result and before yielding. Keep current queue short, archive old evidence beside it.
+Recheck new user decisions, authority and resource conflicts before dispatch. Start ready work promptly, in parallel where capacity permits. Never wait for a timer between ready tasks. Separate writers by file or worktree. Assign one integrator per change. Follow runtime delegation, checkout, thread and wait rules. Use T3 for other providers where required. Give fresh Agent workers without inherited history self-contained briefs covering scope, dependencies, evidence, handoff and stops. Update all workers promptly. Verify access or relay sanitized briefs and reports.
 
-## Recover or finish
+Workers run checks independently. Count reservations, active jobs and helpers once. Release capacity promptly. Never stop others' jobs. Workers update only their `work/<key>.md` among shared files. Record revision, edits, checks, evidence paths, resources and proposed next action. Lead chooses direction.
 
-On wake or compaction, reread latest user direction, five files and changed journals. Check run identity and stop state first. Reconcile live workers, dirty files, branches, checks, watches and artifacts before acting. A timer firing says nothing about idleness. Verify a real wake path for waiting work. After uncertain dispatch, reconcile task IDs before retrying. Follow delegated task instructions and PR watches without polling. Recover partial work only after confirming previous writer finished or stopped. Never restart a completed session just to check it.
+Decide routine in-scope matters. Consequential delegated choices use only /why's independent critique. Brief one fresh read-only reviewer with minimal context. Verify objections, log the grant and proceed with supported refinements within it without waiting. Park unclear grants, missing required critique and user-only steps. Advance independent work.
 
-Park blocked dependencies, including personal hardware steps or login. Keep advancing independent work. If only external work remains in flight, keep its verified wake path. Avoid repeated retries without changed evidence and skip unchanged status messages.
+Never infer grants from examples, other builds, workers or timers. Reviewers cannot sign for users. This skill grants no publication, merge mode, destructive actions, account changes or waivers. Honor approved reruns without repeated prompts or invented caps. Verify routing, use actual Claude for Opus, report unavailable providers and stagger retries within quota. Never silently substitute, bypass limits, add spend or weaken testing, review or merge gates.
 
-On owner stop, deadline or budget exhaustion, verified completion or only owner action left, **record stop first**. Pause and verify this run's timer per [T3 recovery](references/t3.md). Halt dispatch, notify workers, safely stop owned work as appropriate and account for anything still running. A late wake must honor stop even if timer cleanup failed. Hand back verified results and gaps, decisions, evidence and guide paths, timer status and smallest remaining user action.
+Verify edits against current revision and scope. Never weaken a failing check. Before dispatch, after decisions or results and before yielding, checkpoint changes and clean up automatically. Archive and verify replaced records, consolidate duplicate priorities and keep only current facts and evidence pointers in the handoff. Skip unchanged writes.
+
+## Resume and stop
+
+Every scheduled wake and after every compaction, check latest user instructions and follow [bounded recovery](references/checkpoints.md) and the [T3 rules](references/t3.md) if scheduled. Reconcile current branches, dirty files, checks, watches and artifacts. Confirm the prior writer stopped before takeover. Reconcile uncertain dispatch by ID. Never poll delegates or PR watches, restart completed sessions for status or loop on unchanged failures.
+
+When busy or waiting, preserve external wake paths and yield quietly. Report new blockers or a missing wake path once. Within a round, [choose and advance ready tasks](#choose-the-next-action) without waiting for another wake. For explicitly recurring work only, start at most one new round per wake when ready. A completed round, plateau or temporary lack of work does not end a recurring assignment. Respect the user's idle and end conditions.
+
+On pause, stop, revocation, expiry, exhausted budget, assignment completion or a finite run needing only user action, **record the halt in OWNER.md first**. Freeze dispatch immediately even if persistence fails. Pause and verify any confirmed owned timer, notify workers and safely stop owned work as appropriate. Report results, gaps, decisions, evidence, paths, remaining jobs, timer status, any cleanup failure and smallest remaining user action. A narrower grant takes effect immediately for affected work.
