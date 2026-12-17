@@ -2,7 +2,7 @@
   "version": 1,
   "skills": {
     "climb-loop": ["references"],
-    "conductor": ["references"],
+    "conductor": ["references", "scripts"],
     "product-walkthrough": ["references", "templates"],
     "user-walk": ["references", "scripts"]
   }
