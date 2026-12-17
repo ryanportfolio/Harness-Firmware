@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import re
 import sys
+import time
 from datetime import datetime, timezone
 
 OWNER, STATE = "OWNER.md", "STATE.md"
@@ -62,12 +63,56 @@ def read(root, run, lead, uuid):
     print(STATE, sha(state), body.decode("utf-8-sig"), sep="\n")
 
 
+def write_bytes(stream, data):
+    stream.write(data)
+    stream.flush()
+    os.fsync(stream.fileno())
+
+
 def write_new(path, data):
     with path.open("xb") as stream:
-        stream.write(data)
-        stream.flush()
-        os.fsync(stream.fileno())
+        write_bytes(stream, data)
     require(current(path) == data, f"verification failed: {path}")
+
+
+def rotate(root, target, owner, old, data):
+    pending = root / ".checkpoint"
+    identity = None
+
+    def unchanged():
+        return (os.path.samestat(identity, pending.lstat()) and
+                current(root / OWNER) == owner and current(target) == old)
+
+    try:
+        with pending.open("xb") as stream:
+            identity = os.fstat(stream.fileno())
+            write_bytes(stream, data)
+        if old is not None:
+            archive = root / "archive"
+            archive.mkdir(exist_ok=True)
+            require(archive.resolve() == archive, "linked archive directory")
+            stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+            backup = archive / f"{stamp}-{sha(old)}-{target.name}"
+            write_new(backup, old)
+            print("archived", backup)
+        # Windows readers may briefly prevent replacement. Recheck every attempt.
+        delays = (0.025, 0.05, 0.1, 0.2)
+        for attempt in range(len(delays) + 1):
+            require(unchanged() and current(pending) == data,
+                    "authority, target or stage changed during rotation")
+            try:
+                os.replace(pending, target)
+                return
+            except OSError as error:
+                if getattr(error, "winerror", None) not in (5, 32) or attempt == len(delays):
+                    raise
+                time.sleep(delays[attempt])
+    except OSError:
+        # Never clear a pending stop or permission change. If identity or
+        # original bytes are uncertain, leave the marker for reconciliation.
+        if identity is not None and target.name != OWNER and unchanged():
+            pending.unlink()
+        raise
 
 
 def save(root, name, expected, authority, draft):
@@ -98,19 +143,7 @@ def save(root, name, expected, authority, draft):
         print(name, sha(data), "unchanged")
         return
 
-    # The exclusive staging file also flags an interrupted rotation.
-    write_new(pending, data)
-    if old is not None:
-        archive = root / "archive"
-        archive.mkdir(exist_ok=True)
-        require(archive.resolve() == archive, "linked archive directory")
-        stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
-        backup = archive / f"{stamp}-{sha(old)}-{name}"
-        write_new(backup, old)
-        print("archived", backup)
-    require(current(root / OWNER) == owner and current(target) == old,
-            "authority or target changed during rotation")
-    os.replace(pending, target)
+    rotate(root, target, owner, old, data)
     require(current(target) == data, "read-back failed")
     print(name, sha(data))
 

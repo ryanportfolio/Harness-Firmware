@@ -17,7 +17,7 @@ Check existing runs. Reuse absolute path across branches. Create `<milestone>/` 
 
 Lead maintains [checkpoints](references/checkpoints.md) with Python 3.10+. Without the helper or interpreter, disclose the gap and continue authorized foreground work only. Keep one short authority and stop record (`OWNER.md`) and one current handoff (`STATE.md`). Keep detailed evidence separately. Exclude secrets, private inputs and raw transcripts.
 
-Share the absolute path in thread, timer and briefs. For authorized recurring checks, set up [T3 recovery](references/t3.md) every 15 minutes unless overridden. Never arm a timer without authorization. Without stable identity, shared records or same-thread scheduling, report gaps and continue authorized foreground work only.
+Share the absolute path in thread, timer and briefs. A request for unattended execution authorizes one [T3 recovery timer](references/t3.md) for this run, including finite work, every 15 minutes unless the user overrides or declines it. Never repeat completed work without explicit permission. Without stable identity, shared records or same-thread scheduling, report gaps and continue authorized foreground work only.
 
 ## Choose the next action
 
@@ -44,6 +44,6 @@ Verify edits against current revision and scope. Never weaken a failing check. B
 
 Every scheduled wake and after every compaction, check latest user instructions and follow [bounded recovery](references/checkpoints.md) and the [T3 rules](references/t3.md) if scheduled. Reconcile current branches, dirty files, checks, watches and artifacts. Confirm the prior writer stopped before takeover. Reconcile uncertain dispatch by ID. Never poll delegates or PR watches, restart completed sessions for status or loop on unchanged failures.
 
-When busy or waiting, preserve external wake paths and yield quietly. Report new blockers or a missing wake path once. For explicit recurring work, a finished round, plateau or temporary lack of work leaves the assignment open. When ready, [choose and advance one bounded authorized step per wake](#choose-the-next-action). Respect the user's idle and end conditions.
+When busy or waiting, preserve external wake paths and yield quietly. Report new blockers or a missing wake path once. Within a round, [choose and advance ready tasks](#choose-the-next-action) without waiting for another wake. For explicitly recurring work only, start at most one new round per wake when ready. A completed round, plateau or temporary lack of work does not end a recurring assignment. Respect the user's idle and end conditions.
 
 On pause, stop, revocation, expiry, exhausted budget, assignment completion or a finite run needing only user action, **record the halt in OWNER.md first**. Freeze dispatch immediately even if persistence fails. Pause and verify any confirmed owned timer, notify workers and safely stop owned work as appropriate. Report results, gaps, decisions, evidence, paths, remaining jobs, timer status, any cleanup failure and smallest remaining user action. A narrower grant takes effect immediately for affected work.
