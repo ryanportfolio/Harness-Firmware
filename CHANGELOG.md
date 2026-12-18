@@ -337,6 +337,16 @@ condensed.
 
 ### Changed
 
+- `wow-loop` runs in waves of three writers. Each writer works on its own
+  copy of the current best result. Once all three outputs are frozen, each
+  writer compares all three, and the next wave gets the lessons from every
+  approach, including rejected ones. Peer comparison never replaces the
+  independent critics. The current version stays unless a candidate shows a
+  verified gain with no regression. The 12-attempt budget covers four full
+  waves: three slots are reserved together, failed attempts still count, and
+  the loop stops rather than quietly falling back to one writer at a time.
+  Both the Claude Code skill and its Codex port changed; wave rules live in
+  `references/waves.md`. Ported from Harness-Core.
 - `codex-review`, `codex-fullreview`, `merge` and `why` have shorter skill
   bodies: about 8,700, 8,600, 8,900 and 5,100 characters, down from 17,500,
   19,800, 18,100 and 10,900. The Codex ports of `codex-review` and `merge`
