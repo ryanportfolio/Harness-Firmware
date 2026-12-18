@@ -337,6 +337,12 @@ condensed.
 
 ### Changed
 
+- `addskill` now covers moving text from a skill body into a reference file.
+  The link to the reference must be followed in every case the moved text
+  applies to. A condition on a step that runs every time (a qualifier, a
+  timeout, an exception, what to record) stays in the body next to that
+  step. Finding the old text somewhere in the body or references does not
+  prove a run will read it. Both runtime copies changed.
 - `wow-loop` runs in waves of three writers. Each writer works on its own
   copy of the current best result. Once all three outputs are frozen, each
   writer compares all three, and the next wave gets the lessons from every
