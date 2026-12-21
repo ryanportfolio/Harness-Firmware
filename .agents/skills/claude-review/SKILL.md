@@ -15,7 +15,7 @@ Run `claude --version`, `claude auth status` and the review itself in the child 
 
 - The installed CLI supports the model alias and every flag used below, as checked through current local help. Known floor: 2.1.257 or later; a version number alone does not prove compatibility.
 - `loggedIn: true`, `authMethod: claude.ai`, `apiProvider: firstParty`, and `subscriptionType: max`.
-- Child environment = this session's minus every one of these, set or not (`env -u NAME ...`): `ANTHROPIC_API_KEY`, `ANTHROPIC_AUTH_TOKEN`, `ANTHROPIC_BASE_URL`, `ANTHROPIC_PROFILE`, `ANTHROPIC_MODEL`, `ANTHROPIC_DEFAULT_FABLE_MODEL`, `ANTHROPIC_DEFAULT_OPUS_MODEL`, `CLAUDE_CODE_USE_BEDROCK`, `CLAUDE_CODE_USE_VERTEX`, `CLAUDE_CODE_USE_FOUNDRY`, `CLAUDE_CODE_USE_ANTHROPIC_AWS`. Never print values.
+- Child environment = this session's minus every variable (any letter case) starting with `ANTHROPIC_`, `CLAUDE_CODE_OAUTH`, `CLAUDE_CODE_USE_` or `CLAUDE_CODE_SUBAGENT_`, plus `CLAUDE_CODE_EFFORT_LEVEL` and `FALLBACK_FOR_ALL_PRIMARY_MODELS` (`env -u NAME ...`). Never print values.
 
 Stop if subscription routing cannot be proven. Do not use `--bare`: it ignores Claude.ai login credentials. Do not make a model probe, because a probe consumes usage.
 
