@@ -9,7 +9,7 @@ const runner = fileURLToPath(new URL('../codex-run/codex-run.mjs', import.meta.u
 const roles = JSON.parse(readFileSync(new URL('../codex-run/models.json', import.meta.url), 'utf8')).roles;
 const seats = {
   fable: {vendor: 'claude', model: 'claude-fable-5-2', effort: 'high'},
-  opus: {vendor: 'claude', model: 'claude-opus-5-5', effort: 'medium'},
+  opus: {vendor: 'claude', model: 'claude-opus-5-6', effort: 'medium'},
   ...Object.fromEntries(['sol', 'sol-prev', 'astra'].map(role => [role, {...roles[role], vendor: 'codex'}])),
   'neon-high': {vendor: 'agy', model: 'gemini-4-neon-high', effort: 'high'},
   'neon-xhigh': {vendor: 'agy', model: 'gemini-4-neon-xhigh', effort: 'xhigh'},
@@ -48,8 +48,13 @@ function executable(name, cwd) {
   throw new Error(name + ' executable was not found outside the checkout on PATH.');
 }
 
-function probe(command, args, cwd) {
-  return spawnSync(command, args, {cwd, encoding: 'utf8', windowsHide: true, timeout: 30_000});
+// Claude seats must use the signed-in Max account and the pinned model, whatever proxy, key or
+// model settings this session carries, so Claude never sees those settings.
+const claudeOverride = /^(ANTHROPIC_|CLAUDE_CODE_(OAUTH|USE_|EFFORT_LEVEL)|FALLBACK_FOR_ALL_PRIMARY_MODELS$)/i;
+const claudeEnv = Object.fromEntries(Object.entries(process.env).filter(([name]) => !claudeOverride.test(name)));
+
+function probe(command, args, cwd, env = process.env) {
+  return spawnSync(command, args, {cwd, env, encoding: 'utf8', windowsHide: true, timeout: 30_000});
 }
 
 function preflight(vendor, selected, cwd, command) {
@@ -66,14 +71,11 @@ function preflight(vendor, selected, cwd, command) {
     if (missing.length) throw new Error('Antigravity catalog missing ' + missing.map(([name]) => name).join(', '));
     return;
   }
-  const overrides = Object.keys(process.env).filter(name =>
-    /^(ANTHROPIC_|CLAUDE_CODE_(OAUTH|USE_|EFFORT_LEVEL)|FALLBACK_FOR_ALL_PRIMARY_MODELS$)/i.test(name));
-  if (overrides.length) throw new Error('Claude provider/model override present: ' + overrides.join(', '));
-  const help = probe(command, ['-p', '--help'], cwd);
+  const help = probe(command, ['-p', '--help'], cwd, claudeEnv);
   if (help.status !== 0 || claudeFlags.some(flag => flag.startsWith('--') && !help.stdout.includes(flag))) {
     throw new Error('Claude CLI does not support the required restricted print options.');
   }
-  const result = probe(command, ['auth', 'status'], cwd);
+  const result = probe(command, ['auth', 'status'], cwd, claudeEnv);
   let auth;
   try { auth = JSON.parse(result.stdout); } catch { /* Require structured auth evidence below. */ }
   if (result.status !== 0 || auth?.loggedIn !== true || auth.authMethod !== 'claude.ai' ||
@@ -117,7 +119,8 @@ async function runSeat(name, seat, cwd, run, briefPath, brief, command) {
     err = openSync(log, 'wx');
     exit = await new Promise((done, fail) => {
       const input = seat.vendor === 'claude' ? 'pipe' : 'ignore';
-      const child = spawn(command, args, {cwd, windowsHide: true, stdio: [input, out, err]});
+      const env = seat.vendor === 'claude' ? claudeEnv : process.env;
+      const child = spawn(command, args, {cwd, env, windowsHide: true, stdio: [input, out, err]});
       if (child.pid) console.log(name + ': started (PID ' + child.pid + ')');
       child.once('error', fail);
       child.once('close', (code, signal) => done({code, signal}));
