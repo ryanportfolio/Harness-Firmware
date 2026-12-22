@@ -19,7 +19,7 @@ Choose the route as follows:
 - **Default proxy route:** read [references/proxy-route.md](references/proxy-route.md) in full before preflight and follow it at every step (preflight, `$OUT`, launch, evidence gate). A failed proxy preflight stops the run; never fall back to direct native login unless the user explicitly asks.
 - **Direct native-login route:** run `claude --version` and `claude auth status` in the child environment. Require:
   - `loggedIn: true`, `authMethod: claude.ai`, `apiProvider: firstParty`, and `subscriptionType: max`. If `claude auth status` reports `authMethod: "oauth_token"` with `subscriptionType: null` (for example, because `~/.claude/settings.json` points at a local proxy), stop and ask the user to log in with `claude auth login --claudeai` or explicitly authorize the proxy route; never switch routes silently.
-  - Child environment = this session's minus every variable (any letter case) starting with `ANTHROPIC_`, `CLAUDE_CODE_OAUTH`, `CLAUDE_CODE_USE_` or `CLAUDE_CODE_SUBAGENT_`, plus `CLAUDE_CODE_EFFORT_LEVEL` and `FALLBACK_FOR_ALL_PRIMARY_MODELS`. Never print values.
+  - Child environment = this session's minus every variable (any letter case) starting with `ANTHROPIC_` or `CLAUDE`, plus `FALLBACK_FOR_ALL_PRIMARY_MODELS`. Keep only `CLAUDE_CONFIG_DIR` and `CLAUDE_CODE_GIT_BASH_PATH`. Never print values.
 
 Both routes also require:
 

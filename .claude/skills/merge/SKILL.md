@@ -54,7 +54,7 @@ Record PR number, target, head SHA.
 
 ## Step 2: Self-review
 
-Extra layer before Codex, never replaces it: Step 3 runs in full whatever self-review found.
+Extra layer before Codex, never replaces it: Step 3 runs in full whatever self-review found. Only exception: a required Neon review that could not run stops the PR before Step 3.
 
 - Read [references/self-review-brief.md](references/self-review-brief.md): areas, briefs, launch (4 `general-purpose` `Agent` calls, 1 message, `model: "opus"`, never `"fork"`).
 - Neon (Gemini) 5th reviewer, same message → [references/gemini-reviewer.md](references/gemini-reviewer.md). Its **Required** rule decides whether a missing Neon review blocks the merge.

@@ -48,9 +48,10 @@ function executable(name, cwd) {
   throw new Error(name + ' executable was not found outside the checkout on PATH.');
 }
 
-// Claude seats must use the signed-in Max account and the pinned model, whatever proxy, key or
-// model settings this session carries, so Claude never sees those settings.
-const claudeOverride = /^(ANTHROPIC_|CLAUDE_CODE_(OAUTH|USE_|EFFORT_LEVEL)|FALLBACK_FOR_ALL_PRIMARY_MODELS$)/i;
+// Claude seats must use the signed-in Max account and the pinned model, whatever proxy, key, model
+// or host-app settings this session carries, so Claude never sees those settings. The two kept
+// names say where the login and Git Bash are.
+const claudeOverride = /^(ANTHROPIC_|CLAUDE(?!_CONFIG_DIR$|_CODE_GIT_BASH_PATH$)|FALLBACK_FOR_ALL_PRIMARY_MODELS$)/i;
 const claudeEnv = Object.fromEntries(Object.entries(process.env).filter(([name]) => !claudeOverride.test(name)));
 
 function probe(command, args, cwd, env = process.env) {
@@ -156,9 +157,10 @@ async function main() {
   if (!values.dir || (!values.preflight && !values.run)) {
     throw new Error('Usage: node jeeves-run.mjs --dir <checkout> [--preflight | --run <folder>] [--only <seat,...>]');
   }
-  const cwd = realpathSync(values.dir);
+  // .native returns the on-disk letter case, so a lowercase drive or folder still matches Git's path.
+  const cwd = realpathSync.native(values.dir);
   const git = probe(executable('git', cwd), ['rev-parse', '--show-toplevel'], cwd);
-  if (git.status !== 0 || realpathSync(git.stdout.trim()) !== cwd) throw new Error('--dir must be the checkout root.');
+  if (git.status !== 0 || realpathSync.native(git.stdout.trim()) !== cwd) throw new Error('--dir must be the checkout root.');
   const requested = values.only?.split(',') ?? Object.keys(seats);
   if (requested.some(name => !Object.hasOwn(seats, name)) || new Set(requested).size !== requested.length) {
     throw new Error('Unknown or duplicate seat in --only.');
@@ -168,7 +170,7 @@ async function main() {
   let brief;
   let briefPath;
   if (!values.preflight) {
-    run = realpathSync(values.run);
+    run = realpathSync.native(values.run);
     if (inside(cwd, run)) {
       throw new Error('Use a run folder outside the checkout.');
     }
