@@ -1,5 +1,5 @@
 #!/bin/bash
-# SubagentStart hook: gives every subagent a short form of the caveman rules and the
+# SubagentStart hook: gives every subagent short writing rules and the
 # foreground rule (a subagent's background tasks die with its turn).
 # Output styles don't reach subagents, and Explore and Plan skip CLAUDE.md,
 # so this is the one path that covers built-in and custom agents alike.

@@ -323,10 +323,10 @@ condensed.
 - `compact-review` skill. `/smart-compact` replaces it with the same review
   prompt and runs `/compact` itself, so there is no longer a way to get the
   instructions without compacting. It was Claude-only, so Codex loses nothing.
-- Caveman `lite` and `full` levels, and the unused Wenyan (classical Chinese)
-  variant. Caveman is now ultra only; `/init-project` offers normal prose as the
-  only alternative. `/why` and `/advocate` reviews, which used `full`, now ask
-  for terse fragments without abbreviations or arrows, the style `full` described.
+- Caveman's `lite`, `full` and `ultra` levels, and the unused Wenyan (classical
+  Chinese) variant. Caveman now has one style; `/init-project` offers normal
+  prose as the only alternative. `/why` and `/advocate` reviews, which used
+  `full`, are now short and in normal grammar.
 - Leftover folders of retired skills: `.claude/skills/writing-skills/` and
   `.agents/skills/writing-skills/` (the old manuals, examples and scripts, with
   no `SKILL.md`) and `.agents/skills/humanizer/` (one `patterns.md`, superseded

@@ -53,6 +53,6 @@ Brief opens with a `/why` step (session chip from `start_session` `own_initiativ
 
 ## Step 4: Write the review
 
-Before writing → read [references/review-format.md](references/review-format.md) (section rules, style, worked example, anti-patterns). Shape: one-line restate → `### Why it matters` (1-3 sentences, only fixed header) → real reasoning → what it could be missing (incl. reviewer's flags) → alternatives only if real → calibrated bottom line. Short. Terse fragments without abbreviations or arrows.
+Before writing → read [references/review-format.md](references/review-format.md) (section rules, style, worked example, anti-patterns). Shape: one-line restate → `### Why it matters` (1-3 sentences, only fixed header) → real reasoning → what it could be missing (incl. reviewer's flags) → alternatives only if real → calibrated bottom line. Short, in normal grammar, no abbreviations or arrows.
 
 This skill **reviews and explains — it does not implement.** No file edits while running it. If the review changes the user's mind, that's a separate follow-up. Session-brief mode is the one exception: after a confirmed or refined check, the brief's own work proceeds.
