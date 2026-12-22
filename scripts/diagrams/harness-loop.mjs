@@ -40,7 +40,7 @@ const NODES = [
   { deg: 144, name: "Execute", refs: [part("fable-mode", SKILL("fable-mode")), part(" discipline")], href: SKILL("fable-mode") },
   { deg: 216, name: "Audit", refRows: [
     [part("long-horizon", SKILL("long-horizon"))],
-    [part("advocate", SKILL("advocate")), part(" · "), part("codex-review", SKILL("codex-review"))],
+    [part("why", SKILL("why")), part(" · "), part("codex-review", SKILL("codex-review"))],
     [part("arena", SKILL("arena")), part(" · "), part("wow-loop", SKILL("wow-loop"))],
     [part("impartial-review", SKILL("impartial-review"))],
   ], href: SKILL("codex-review") },

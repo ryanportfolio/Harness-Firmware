@@ -45,7 +45,7 @@ LICENSE/NOTICE files in the skill folder.
 
 ## Homegrown (this repo)
 
-`addskill`, `adopt-repo`, `advocate`, `apply-firmware`, `astra-fullreview`, `astra-review`,
+`addskill`, `adopt-repo`, `apply-firmware`, `astra-fullreview`, `astra-review`,
 `cache-loop`, `claude-review`, `climb-loop`, `codex-fullreview`, `codex-review`, `conductor`, `coordinate`, `dare`,
 `enhance-prompt`, `external-review`, `fable-mode`, `forge-repo-ui-skill`, `gauntlet`, `handoff-audit`,
 `impartial-review`, `init-project`, `lab`, `merge`, `smart-compact`, `motion-design`, `optimize-context`, `perf-loop`,
