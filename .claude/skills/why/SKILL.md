@@ -12,9 +12,10 @@ Not `/impartial-review`: one fresh subagent for distance, rest done yourself, fa
 
 ## Step 1: Lock onto what's being reviewed
 
+First check the argument. If it names work already done (`/why this change`, `/why the diff`, `/why the retry wrapper you added`), go to "Change mode" below and skip the rest of this step. Otherwise:
+
 - **Default: the assistant message directly before the user's `/why`** — your own immediately-preceding turn. Don't scan further back unless that turn has nothing to review.
 - Argument given (`/why the caching approach`, `/why picking Wouter`) → it scopes or redirects: maybe a specific pick inside that turn, or an earlier one. Honor the argument over the default.
-- Argument names work already done (`/why this change`, `/why the diff`, `/why the retry wrapper you added`) → use "Change mode" below.
 - If that previous turn made **several** distinct recommendations and the argument doesn't disambiguate, ask one short question naming the candidates. Don't guess and burn the review on the wrong one.
 - If the previous turn contains **no actual recommendation** (a question, a status update, a plain answer), say so in one line and stop — don't invent something to critique or reach back for an unrelated older pick without asking.
 
@@ -46,15 +47,15 @@ Run this yourself before presenting a weighty pick: one that is hard to undo, ha
 
 Use this only when the user points `/why` at a change already made. Assume the code works, and ask whether the change should exist in this form. Finding bugs belongs to `/impartial-review` or `/code-review`; if you notice one, name it and move on.
 
-- **Target:** the uncommitted changes (`git status --short`, `git diff HEAD`, and the contents of new files), narrowed to what the user named. If there are none, use the latest commit. If neither fits, say so and stop.
+- **Target:** the uncommitted changes (`git status --short`, `git diff`, `git diff --staged`, and the contents of new files), narrowed to what the user named. If there are none, use the latest commit. If neither fits, say so and stop.
 - **Goal:** state in one line what the change was meant to do. Judge it against that.
 - **Project rules:** check it against `CLAUDE.md` and the matching `.claude/reference/` file, such as `pitfalls.md`. A change that works but breaks a project rule should not ship as it is.
-- **Reviewer:** follow Step 3, but give the reviewer only the diff and the goal line. Leave out credentials and environment files. Ask:
+- **Reviewer:** follow Step 3, but give the reviewer only the target (new files included) and the goal line. Leave out credentials and environment files. Ask for the strongest honest case against keeping the change:
   - Does it do more than the goal needs?
   - Is it needed at all, or does it treat a symptom?
   - What else could it affect, and how hard is it to undo once it lands?
   - Is there a smaller way to reach the same goal?
-- **Answer:** use the Step 4 shape, with the change as the pick. Replace the bottom line with a verdict: **keep**, **revise** or **drop**, how sure you are, and the one thing that would change it. Give a good change a plain "keep"; don't invent objections. Make no edits until the user answers.
+- **Answer:** use the Step 4 shape, with the change as the pick, but put what's wrong with it before the reasons to keep it. Replace the bottom line with a verdict: **keep**, **revise** or **drop**, how sure you are, and the one thing that would change it. Give a good change a plain "keep"; don't invent objections. Make no edits until the user answers.
 
 ## Session-brief mode
 
