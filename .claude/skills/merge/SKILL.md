@@ -38,7 +38,7 @@ Review skills' "review ≠ fix authority" rule lifted for in-scope fixes only. S
 
 - `codex-review` + `codex-fullreview` skills, in repo `.claude/skills/` or `~/.claude/skills/`. Either missing → stop, say so.
 - Codex reachable: `codex login status` = ChatGPT login, or `$CODEX_HOME/config.toml` (default `~/.codex`) `model_provider` = gateway. Neither → stop before merge, report. Never substitute self-review + call gate passed.
-- `Agent` tool with `general-purpose` type missing → say so, skip the 4 reviewers (Gemini gate still runs); Codex loop still runs in full.
+- `Agent` tool with `general-purpose` type missing → say so, skip the 4 reviewers only: the Neon review in `gemini-reviewer.md` still runs and can still block; then the Codex loop runs in full.
 
 ## Step 1: Integrate
 

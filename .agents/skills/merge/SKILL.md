@@ -31,7 +31,7 @@ Per PR, mode authorizes:
 - 3 self-review agents before Opus round 1, and again under Step 4's large-fix rule, billed to the lead's own account; 1 `neon-review` run plus one retry when required, else 1 optional Gemini seat (Codex lead), billed to user's Antigravity account (backup account on quota hit);
 - `$codex-review` before Opus round 1 and on every later head move before an Opus rerun, each with its own one automatic retry, billed to user's Codex subscription or the gateway `codex-review`'s preflight reports;
 - 1× `$opus-fullreview` + ≤3 Opus reruns (`$opus-review`), or a lower cap in `AGENTS.md`, billed to user's Claude subscription or Max account pool; mode = user's OK for these runs, which review skills otherwise ask for;
-- sending scoped PR diff + needed context to OpenAI, Anthropic and (Codex lead) Google, as the review skills and reference describe;
+- sending scoped PR diff + needed context to OpenAI, Anthropic and Google, as the review skills and reference describe;
 - in-scope fixes for confirmed findings, committed + pushed to PR branch;
 - squash-merge once Step 6's gate passes.
 
@@ -43,7 +43,7 @@ Before Step 1 → read [references/opus-route.md](references/opus-route.md) (ski
 
 - Missing skill or failed preflight → stop before merge, report. Never substitute self-review and call the gate passed.
 - Opus reviews run on real Claude through the Claude CLI the review skills name (directly or via the owner's local Max-pool proxy). Never route Claude through Antigravity or any other vendor; Claude unavailable → stop, say so.
-- Multi-agent tools for Step 2: inspect current tools; a config flag alone ≠ proof. None exposed, or no fresh-context spawn → say so, skip the 3 reviewers (Gemini gate still runs), go to Step 3. Never replace them with main-thread self-review and call Step 2 done.
+- Multi-agent tools for Step 2: inspect current tools; a config flag alone ≠ proof. None exposed, or no fresh-context spawn → say so, skip the 3 reviewers only: the Neon review in `gemini-reviewer.md` still runs and can still block; then Step 3. Never replace them with main-thread self-review and call Step 2 done.
 
 ## Step 1: Integrate
 

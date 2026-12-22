@@ -41,7 +41,7 @@ function executable(name, cwd) {
   for (const dir of (process.env.PATH ?? '').split(delimiter)) {
     if (!isAbsolute(dir) || inside(cwd, dir)) continue;
     try {
-      const file = realpathSync(resolve(dir, name + suffix));
+      const file = realpathSync.native(resolve(dir, name + suffix));
       if (!inside(cwd, file) && statSync(file).isFile()) return file;
     } catch { /* Continue to the next PATH entry. */ }
   }

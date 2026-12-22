@@ -7,7 +7,7 @@
 - Run `neon-review` on the full PR diff, following its `SKILL.md` in full. Skip every section below. Merge mode is the user's OK for this run and one retry.
 - It counts only when that skill's success check passes (`verdict: "PASS"` in `evidence.json`, which covers reading the scope packet).
 - Both tries fail, or the skill is missing → PR `blocked` now, before Step 3 spends Codex runs: report the reason, never merge, and never substitute another reviewer. Only the user can waive the run.
-- One counted run per PR is enough; Codex reruns cover later fixes.
+- One counted run per PR is enough; Codex reruns cover later fixes. A repeated Step 2 after a large fix skips it.
 
 **Not required** → optional Gemini reviewer, sections below. Failed gate or run = one report line, no question, never blocks.
 

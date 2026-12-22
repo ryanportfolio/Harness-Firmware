@@ -2,12 +2,12 @@
 
 Whole diff, read-only.
 
-**Required** (either lead) when the user's or repo's rules ask for a Neon review before merge, or the `neon-review` skill is installed (repo `.agents/skills/`, `~/.codex/skills/` or `~/.claude/skills/`):
+**Required** (either lead) when the user's or repo's rules ask for a Neon review before merge, or the `neon-review` skill is installed (repo `.agents/skills/`, `~/.agents/skills/`, `~/.codex/skills/` or `~/.claude/skills/`):
 
 - Run `neon-review` on the full PR diff, following its `SKILL.md` in full. Skip every section below. Merge mode is the user's OK for this run and one retry. A Neon lead's own subagents never count as this run.
 - It counts only when that skill's success check passes (`verdict: "PASS"` in `evidence.json`, which covers reading the scope packet).
 - Both tries fail, or the skill is missing → PR `blocked` now, before Step 3 spends Codex and Opus runs: report the reason, never merge, and never substitute another reviewer. Only the user can waive the run.
-- One counted run per PR is enough; later Codex and Opus runs cover fixes.
+- One counted run per PR is enough; later Codex and Opus runs cover fixes. A repeated Step 2 after a large fix skips it.
 
 **Not required** → optional Gemini seat for a Codex lead, sections below; Neon lead: none. Failed gate or run = one report line, no question, never blocks.
 
