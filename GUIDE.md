@@ -20,7 +20,7 @@ While the project section is unfilled, or when you ask setup to plan the project
 
 Two setup choices affect every later session:
 
-- **Prose mode:** `caveman ultra` is the template default. Choose `normal` during setup to turn it off.
+- **Prose mode:** `caveman` is the template default. Choose `normal` during setup to turn it off.
 - **Skill preset:** `full` keeps every skill. `minimal` keeps the core loop and quality disciplines, then asks before removing situational tools.
 
 Git writes still follow the active runtime's safety rules and the user's authorization.
@@ -37,24 +37,25 @@ For a new project, ask Codex to initialize the starter or select its native `ini
 
 ## prose mode
 
-The template answers in terse `caveman ultra` by default. Replies drop filler while code, commands, identifiers, and error strings stay intact. Security warnings and irreversible confirmations use plain prose.
+The template answers in the `caveman` style by default. Replies cut sentences that add nothing and keep normal grammar in the rest. The message that ends a long job says where the work stands, what it needs from you, and whether it is ready to merge. Code, commands, identifiers, and error strings stay intact.
 
-Two files assert the default and must agree:
+The rules are kept in three identical copies. Change all of them together:
 
-- `CLAUDE.md`, under `## Default prose mode: caveman ultra`.
-- `.claude/hooks/session-start.sh`, in the three marked caveman blocks.
+- `.claude/output-styles/caveman.md`, which Claude Code loads through the `outputStyle` key in `.claude/settings.json`.
+- `.claude/skills/caveman/SKILL.md`, for sessions without the output style.
+- `.agents/skills/caveman/SKILL.md`, which `AGENTS.md` tells Codex to read.
 
-To remove the default later, delete the marked section and hook blocks. Subagents get their own terse rules from `.claude/hooks/subagent-start.sh`; edit that text to match, or delete the script and its `SubagentStart` entry in `.claude/settings.json` to remove it. Deleting the script also drops its rule that subagents collect their own helpers' results before stopping; to keep only that rule, delete the writing-rule lines from the script instead. The `caveman` skill remains available on demand.
+To remove the default later, delete the `outputStyle` key, the two marked caveman blocks in `.claude/hooks/session-start.sh`, and the caveman lines in `AGENTS.md`. Subagents get their own short rules from `.claude/hooks/subagent-start.sh`; edit that text to match, or delete the script and its `SubagentStart` entry in `.claude/settings.json` to remove it. Deleting the script also drops its rule that subagents collect their own helpers' results before stopping; to keep only that rule, delete the writing-rule lines from the script instead. The `caveman` skill remains available on demand.
 
 For one session, say `stop caveman` or `normal mode`.
 
-Check both files afterward:
+After removing it, check that nothing still turns it on:
 
 ```bash
-grep -rn caveman CLAUDE.md .claude/hooks/session-start.sh
+grep -nE "caveman|Cut whole sentences" .claude/settings.json .claude/hooks/session-start.sh .claude/hooks/subagent-start.sh AGENTS.md
 ```
 
-Either nothing returns or `ultra` appears everywhere.
+This should return nothing.
 
 ## check the installation
 
@@ -156,7 +157,7 @@ Every skill has a native Codex version maintained directly under `.agents/skills
 | `.agents/template-manifest.json` | Which paths ship into new projects and which stay in the template, the files a new project must have, and the skill groups, required skills and dependencies. Every project creator reads it; `node bootstrap/tests/check-template-manifest.mjs` checks it against the template. |
 | `.claude/reference/` | Committed project memory for architecture, commands, deployment, pitfalls, secrets, and technology choices. |
 | `.claude/hooks/session-start.sh` | Claude Code startup checks and reminders. |
-| `.claude/hooks/subagent-start.sh` | Gives every Claude Code subagent, built-in or custom, the terse writing rules for all its prose, plus a rule to collect every helper result before stopping: a background task still running when a subagent stops loses its result, so helper agents run in the foreground and long Bash commands are polled to completion. Output styles don't reach subagents, and Explore and Plan skip `CLAUDE.md`. |
+| `.claude/hooks/subagent-start.sh` | Gives every Claude Code subagent, built-in or custom, short writing rules for all its prose, plus a rule to collect every helper result before stopping: a background task still running when a subagent stops loses its result, so helper agents run in the foreground and long Bash commands are polled to completion. Output styles don't reach subagents, and Explore and Plan skip `CLAUDE.md`. |
 | `.claude/scripts/context-weight.sh` | Always-loaded source weight measurement. |
 | `.claude/scripts/doctor.mjs` | Installation health check. |
 | `.claude/scripts/memory-audit.mjs` | Optional local Claude transcript usage counts for skills and memory. Counts are lower bounds, not proof that a resource is unused or ineffective. |

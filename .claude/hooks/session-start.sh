@@ -43,44 +43,27 @@ fetch_with_retry() {
 }
 
 # >>> caveman:directive:begin (managed by /init-project; delete the whole block,
-# markers included, when prose mode is "normal" -- keep it in sync with the
-# "Default prose mode" section of CLAUDE.md) >>>
-# Print the caveman-ultra session default to STDOUT.
-#
-# CRITICAL: this goes to stdout, NOT stderr. SessionStart injects context only
-# via stdout/additionalContext. stderr is user-visible diagnostic noise that
-# Claude never sees. The caveman default lives in CLAUDE.md, but project memory
-# is easy to miss at session start, so we re-assert it here as injected context
-# to make it the first thing Claude acts on. Keep it on stdout or it does nothing.
+# markers included, when prose mode is "normal") >>>
+# Name the default reply style on STDOUT (stderr never reaches Claude). The rules
+# themselves live in the caveman output style, which settings.json turns on, and in
+# the identical skill body. Do not restate them here: a second wording drifts.
 print_caveman_directive() {
   cat <<'CAVEMAN'
-[SessionStart] ACTIVE SESSION DEFAULT: caveman ultra (per CLAUDE.md).
-BEFORE your first reply, invoke the `caveman` skill at ultra intensity (Skill tool,
-args: "ultra") and apply that style to session replies:
-terse, abbreviated, arrows for causality, full technical accuracy preserved. This
-is the default for each new session. "stop caveman" / "normal mode" disables it
-for the current session unless the user explicitly changes the standing default.
-  - Prose only. Code, commits, PRs, file contents, and symbol/function/API/error
-    strings stay normal and are never abbreviated.
-  - Auto-clarity carve-outs: security warnings, irreversible-action confirmations,
-    and ambiguous multi-step sequences drop to plain prose, then resume caveman.
-  - The caveman skill also carries the always-on unslop contract; invoking it
-    activates both. See "Built-in Unslop for session replies" in the skill body.
+[SessionStart] Default reply style: caveman. If its rules (headed "When work stops",
+among others) are not already in your context as the output style, invoke the
+`caveman` skill before your first reply. "stop caveman" or "normal mode" turns it
+off for the current session only.
 CAVEMAN
 }
 # <<< caveman:directive:end <<<
 
 # Cleanup routing also applies when the optional Caveman activation block is removed.
-# Keep this thin reminder aligned with CLAUDE.md and the skill entrypoints.
+# Keep this thin reminder aligned with the skill entrypoints.
 print_unslop_directive() {
   cat <<'UNSLOP'
-[SessionStart] Cleanup routing (per CLAUDE.md): Caveman includes Unslop for
-session replies. Use Writing for user-facing deliverables and explicit prose
-cleanup; keep those artifacts in normal audience-appropriate prose. Explicit
-code-diff cleanup follows Caveman's references/diff-cleanup.md. Commit messages
-and PR bodies use normal prose and repository Git conventions. Preserve exact
-technical content and explicit user voice choices; no separate Unslop skill
-or inline kernel digest is required.
+[SessionStart] Text for other readers (docs, UI copy, commits, PR bodies) and
+requests to clean up prose or a code diff follow the `writing` skill. Preserve
+exact technical content and explicit user voice choices.
 UNSLOP
 }
 
@@ -92,14 +75,6 @@ UNSLOP
 print_skill_reminders() {
   cat <<'SKILLS'
 [SessionStart] Universal skills. Invoke proactively when the trigger fires:
-SKILLS
-  # >>> caveman:reminder:begin (managed by /init-project; delete the whole block,
-  # markers included, when prose mode is "normal") >>>
-  cat <<'SKILLS'
-  - caveman                       → FIRST, at session start: /caveman ultra (default prose mode)
-SKILLS
-  # <<< caveman:reminder:end <<<
-  cat <<'SKILLS'
   - recall                        → BEFORE work in unfamiliar areas; save confirmed gotchas to pitfalls.md
   - brainstorming                 → BEFORE designing new features or behavior changes
   - codex-review                  → AFTER substantive changes, before merging (no Codex: say so, stop before merging)
@@ -198,7 +173,7 @@ check_plugin_overlap() {
 
 # >>> caveman:call:begin (managed by /init-project; delete the whole block,
 # markers included, when prose mode is "normal") >>>
-# Inject the caveman-ultra default into context FIRST (stdout), before any git
+# Inject the caveman default into context FIRST (stdout), before any git
 # work or branch-specific exit. Independent of git state, so it runs every path.
 print_caveman_directive
 # <<< caveman:call:end <<<

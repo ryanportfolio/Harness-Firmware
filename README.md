@@ -160,9 +160,9 @@ Only names and routing descriptions sit in the repository's generated skill inde
 - [`why`](.claude/skills/why/SKILL.md) · Pressure-test a recommendation with one fresh reviewer: on /why, or before presenting own weighty rec (hard to undo, 2+ real options, real time or money at stake). Never from ordinary why questions or paraphrases.
 - [`enhance-prompt`](.claude/skills/enhance-prompt/SKILL.md) · User wants a rewritten, copy-ready prompt for another agent or session. Produce prompt; don't run its task.
 - [`handoff-audit`](.claude/skills/handoff-audit/SKILL.md) · Draft self-contained audit prompt for a separate fresh session: exact scope, falsifiable checks. Doesn't run the audit.
-- [`writing`](.claude/skills/writing/SKILL.md) · Write or edit audience-facing prose: docs, UI copy, emails, release notes, application answers; voice matching, clarity review, AI-tell cleanup. Session replies follow session conventions.
+- [`writing`](.claude/skills/writing/SKILL.md) · Write or edit audience-facing prose: docs, UI copy, emails, release notes, application answers; voice matching, clarity review, AI-tell cleanup, code-diff noise cleanup. Session replies follow session conventions.
 - [`forge-repo-ui-skill`](.claude/skills/forge-repo-ui-skill/SKILL.md) · Synthesize a repo-specific UI or design skill from current agent skills. Not ordinary UI work or backend-only work.
-- [`caveman`](.claude/skills/caveman/SKILL.md) · Every session reply to user: terse Caveman prose + built-in Unslop. User-facing deliverables → Writing.
+- [`caveman`](.claude/skills/caveman/SKILL.md) · Default style for session replies and files only agents read: say less, keep normal grammar, make the last message stand alone. Text for other readers → writing.
 - [`bro`](.claude/skills/bro/SKILL.md) · Plain-language restatement. Use: /bro anywhere in msg, 'plain english', 'plain language', 'dumb it down', 'I don't understand', 'what does that mean'.
 - [`session-hub`](.claude/skills/session-hub/SKILL.md) · Coordinate parallel Claude Code sessions via shared append-only HTML hub. Use: /session-hub, 'run parallel sessions on this', joining a hub, or proactively when the checkout shows edits or commits this session didn't make.
 - [`cache-loop`](.claude/skills/cache-loop/SKILL.md) · Caching or stale content.

@@ -72,23 +72,23 @@ The main section. Give the honest reasons not to do this, sharpened by the fresh
 - Concise: a handful of lines, not an essay. Cut anything that does not change how the user sees the change.
 - Adversarial but honest. The job is to voice the doubt that build momentum buried, but a change that should ship gets a clear "keep." Do not invent objections to look rigorous.
 - Specific over generic. No "consider the tradeoffs." Name the scope creep, the caller that breaks, the dependency, the simpler diff.
-- Render the review as terse fragments without abbreviations or arrows, even when the session runs caveman ultra; a review carries nuance that ultra mangles. Resume the session mode afterward. If the session is not in caveman, write plainly.
+- Short, in normal grammar. No abbreviations or arrows.
 - This skill reviews; it does not implement. No file edits while it runs. A revise or drop verdict becomes a separate follow-up the user approves.
 
 ## Worked example
 
-Change under review: a `retryWithBackoff` wrapper added around every outbound HTTP call in `client.ts`; the goal was to stop one flaky webhook from failing. Illustrative response (shape, not wording; terse fragments):
+Change under review: a `retryWithBackoff` wrapper added around every outbound HTTP call in `client.ts`; the goal was to stop one flaky webhook from failing. Illustrative response (shape, not wording):
 
-> **Change:** `retryWithBackoff` wrapped around all outbound calls in `client.ts`. Goal: stop one flaky webhook failing.
+> **Change:** `retryWithBackoff` now wraps every outbound call in `client.ts`. The goal was to stop one flaky webhook from failing.
 >
 > ### The case against
-> Scope > goal. One flaky endpoint, but retry applied to *every* call, incl. non-idempotent POSTs: silent double-submits under transient errors. Blast radius wide: every caller now inherits added latency + swallowed-then-retried errors, harder to debug. Simpler path skipped: wrap the one webhook call, not the whole client. Reversibility: fine to undo now, but callers will start assuming retries, so cost grows the longer it sits.
+> The change is much bigger than the goal. It retries every call, including POSTs that aren't safe to repeat, so a brief error could submit something twice without anyone noticing. Every caller also gets added latency and hidden errors, which makes problems harder to debug. It is easy to undo now, but that gets harder once callers rely on the retries.
 >
-> **Counter-weight:** central retry is a real eventual want; the backoff impl itself looks sound.
+> **Counter-weight:** you will probably want retries across the client eventually, and the backoff code itself looks sound.
 >
-> **Cheaper alternative:** retry only the webhook call site. 3-line change, zero blast radius. Promote to client-wide later with an idempotency guard.
+> **Cheaper alternative:** retry only the webhook call. That is a 3-line change that touches nothing else. Extend it to the whole client later, with a guard against double submits.
 >
-> **Verdict:** revise: scope down to the one call. High confidence. Flip to "keep" only if the goal was actually "make the whole client resilient," which it wasn't.
+> **Verdict:** revise, and limit it to the one call. High confidence. I'd keep it as is only if the goal was to make the whole client resilient, which it wasn't.
 
 Shape: restate, case against (the main part), honest counter-weight, cheaper path, calibrated verdict. Short.
 

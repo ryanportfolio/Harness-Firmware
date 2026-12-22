@@ -16,7 +16,7 @@ Keep, in priority order:
 
 Tell the summarizer to drop resolved tangents, raw tool output, superseded plans, and anything re-readable from files or CLAUDE.md. Never invent a fact; if a state item is unknown, leave it out. Keep the block under about 300 words; cut from the bottom of the priority list first.
 
-Return exactly one fenced \`text\` block and nothing else. When the session's replies follow a named style or output style (caveman ultra, for example), make the first line \`Always use <that style>.\` so it survives the compaction; otherwise leave that line out.
+Return exactly one fenced \`text\` block and nothing else. When the session's replies follow a named style or output style (caveman, for example), make the first line \`Always use <that style>.\` so it survives the compaction; otherwise leave that line out.
 
 \`\`\`text
 Always use <reply style>.

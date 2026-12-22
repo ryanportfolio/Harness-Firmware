@@ -19,7 +19,7 @@ Review the whole conversation. Keep, in priority order:
 6. Failed approaches and gotchas that would otherwise be retried.
 7. Exact identifiers verbatim: paths, commands, error strings, IDs, numbers.
 
-Drop resolved tangents, raw tool output, superseded plans, anything re-readable from files or project instruction files. Never invent a fact; unknown state item → leave it out. Under about 300 words; cut from the bottom of the list first. Session replies follow a named style (caveman ultra, say) → first line `Always use <that style>.`
+Drop resolved tangents, raw tool output, superseded plans, anything re-readable from files or project instruction files. Never invent a fact; unknown state item → leave it out. Under about 300 words; cut from the bottom of the list first. Session replies follow a named style (caveman, say) → first line `Always use <that style>.`
 
 ```text
 Always use <reply style>.
