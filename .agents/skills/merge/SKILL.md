@@ -7,7 +7,7 @@ description: "User-typed $merge or /merge only: self-review, Codex review, Opus 
 
 Editing this skill → read [references/maintenance.md](references/maintenance.md).
 
-**Lead** = model this session runs on; say it in the announcement, keep it all session. Codex lead (GPT / Sol / Astra): 3 fresh Codex agents + optional Gemini seat ([references/gemini-reviewer.md](references/gemini-reviewer.md)). Neon lead (Gemini via Antigravity): 3 fresh Neon subagents, no seat.
+**Lead** = model this session runs on; say it in the announcement, keep it all session. Codex lead (GPT / Sol / Astra): 3 fresh Codex agents. Neon lead (Gemini via Antigravity): 3 fresh Neon subagents. Both: Neon review per [references/gemini-reviewer.md](references/gemini-reviewer.md).
 
 **Shell.** Run every command here natively in the lead's shell. The Gemini reference's bash lines run from a `.sh` file through Git Bash; never inline `bash -lc '...'`. Never hide stderr. A check that errors or returns empty = failed, report its error; never a skip reason.
 
@@ -28,10 +28,10 @@ Mode OFF when user says so ("stop merging", "stop merge mode") or session ends. 
 Per PR, mode authorizes:
 
 - commit finished work, push, open/reuse PR;
-- 3 self-review agents before Opus round 1, and again under Step 4's large-fix rule, billed to the lead's own account; Codex lead also 1 Gemini seat, billed to user's Antigravity account (backup account on quota hit);
+- 3 self-review agents before Opus round 1, and again under Step 4's large-fix rule, billed to the lead's own account; 1 `neon-review` run plus one retry when required, else 1 optional Gemini seat (Codex lead), billed to user's Antigravity account (backup account on quota hit);
 - `$codex-review` before Opus round 1 and on every later head move before an Opus rerun, each with its own one automatic retry, billed to user's Codex subscription or the gateway `codex-review`'s preflight reports;
 - 1× `$opus-fullreview` + ≤3 Opus reruns (`$opus-review`), or a lower cap in `AGENTS.md`, billed to user's Claude subscription or Max account pool; mode = user's OK for these runs, which review skills otherwise ask for;
-- sending scoped PR diff + needed context to OpenAI, Anthropic and (Codex lead) Google, as the review skills and reference describe;
+- sending scoped PR diff + needed context to OpenAI, Anthropic and Google, as the review skills and reference describe;
 - in-scope fixes for confirmed findings, committed + pushed to PR branch;
 - squash-merge once Step 6's gate passes.
 
@@ -43,7 +43,7 @@ Before Step 1 → read [references/opus-route.md](references/opus-route.md) (ski
 
 - Missing skill or failed preflight → stop before merge, report. Never substitute self-review and call the gate passed.
 - Opus reviews run on real Claude through the Claude CLI the review skills name (directly or via the owner's local Max-pool proxy). Never route Claude through Antigravity or any other vendor; Claude unavailable → stop, say so.
-- Multi-agent tools for Step 2: inspect current tools; a config flag alone ≠ proof. None exposed, or no fresh-context spawn → say so, skip the 3 reviewers (Gemini gate still runs), go to Step 3. Never replace them with main-thread self-review and call Step 2 done.
+- Multi-agent tools for Step 2: inspect current tools; a config flag alone ≠ proof. None exposed, or no fresh-context spawn → say so, skip the 3 reviewers only: the Neon review in `gemini-reviewer.md` still runs and can still block; then Step 3. Never replace them with main-thread self-review and call Step 2 done.
 
 ## Step 1: Integrate
 
@@ -63,7 +63,7 @@ No edits, commits or pushes while any reviewer runs. Verify each finding yoursel
 
 ## Step 2: Self-review
 
-- Read [references/self-review-brief.md](references/self-review-brief.md): packet, 3 areas, fresh-context launch, brief, usable-report rule. Codex lead: Gemini seat right after; never blocks.
+- Read [references/self-review-brief.md](references/self-review-brief.md): packet, 3 areas, fresh-context launch, brief, usable-report rule. Neon review right after, per [references/gemini-reviewer.md](references/gemini-reviewer.md); its **Required** rule decides whether a missing one blocks the merge.
 - Wait for all. Unusable report → relaunch that area once; fails again → area uncovered, never clean.
 - Triage per Review rules. Delete packet when Step 2 ends unless a reviewer failed.
 
@@ -92,7 +92,7 @@ Each round: `git fetch origin <target>`, scope = full PR diff from `git merge-ba
 
 1. Re-read PR head. ≠ head where loop + CI both passed → back to Step 4; verdict covers only head it saw.
 2. Base drift, every time: `git fetch origin <target>`; `gh pr view <number> --json mergeStateStatus`. `DIRTY` → Step 1.3. Files target changed since branch point (`git diff --name-only <merge-base> origin/<target>`) overlap PR's files (`git diff --name-only <merge-base> <head>`) → review + CI never saw that combination: `git merge origin/<target>` into branch (never rebase: force-push not authorized), local checks, push → back to Step 4 (rerun, same budget) + Step 5. No overlap → continue.
-3. Review gate: every Step 3 run completed with verified scope identity (per `codex-review`'s evidence step) and its findings that Review rules say to fix are fixed or waived (confirmed NITPICKs: `won't fix` line in PR body); latest Opus round that counted (per Step 4: completed, verified scope identity, full PR diff from merge-base) ran at `<verified-head>` and passed per Loop end. Self-review, the Gemini seat, a failed or incomplete run, or a narrower scope does not count. None → stop, report; never merge.
+3. Review gate: every Step 3 run completed with verified scope identity (per `codex-review`'s evidence step) and its findings that Review rules say to fix are fixed or waived (confirmed NITPICKs: `won't fix` line in PR body); latest Opus round that counted (per Step 4: completed, verified scope identity, full PR diff from merge-base) ran at `<verified-head>` and passed per Loop end. Self-review, the Gemini seat, a failed or incomplete run, or a narrower scope does not count. None → stop, report; never merge. Neon review required (`gemini-reviewer.md`) → also needs 1 counted `neon-review` run on this PR, its confirmed BLOCKING / SHOULD-FIX fixed or waived. Missing, and the user has not waived the run → PR `blocked`, never merge.
 4. Squash unless user/repo says otherwise: `gh pr merge <number> --squash --match-head-commit <verified-head>`. No head guard available → say so, use guarded API or hold; never merge unreviewed commits.
 5. Confirm PR merged, fetch target, see merge commit. Keep branch unless user asked cleanup. Next change → new task branch from updated target, keep uncommitted work.
 

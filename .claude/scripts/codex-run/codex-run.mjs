@@ -144,7 +144,8 @@ function preflight() {
     login: loginLine.trim(),
     chatgptLogin: /Logged in using ChatGPT/i.test(loginLine),
     gatewayProvider: provider,
-    ready: /Logged in using ChatGPT/i.test(loginLine) || Boolean(provider && provider !== "openai"),
+    // A gateway replaces the ChatGPT login, not a CLI that cannot start.
+    ready: v.status === 0 && (/Logged in using ChatGPT/i.test(loginLine) || Boolean(provider && provider !== "openai")),
     roles: loadRoles(),
   };
   console.log(JSON.stringify(report, null, 2));
@@ -157,7 +158,10 @@ function enabledMcpServers(cwd) {
   });
   if (r.status !== 0) return { error: `codex mcp list failed (${r.error?.code || `exit ${r.status}`})` };
   try {
-    return { names: JSON.parse(r.stdout).filter((s) => s.enabled).map((s) => s.name) };
+    const servers = JSON.parse(r.stdout);
+    // An entry without a plain on/off value could be a running server we failed to turn off.
+    if (servers.some((s) => typeof s.name !== "string" || typeof s.enabled !== "boolean")) throw new Error("unexpected entry");
+    return { names: servers.filter((s) => s.enabled).map((s) => s.name) };
   } catch {
     return { error: "codex mcp list output unreadable" };
   }

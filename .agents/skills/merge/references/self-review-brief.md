@@ -14,7 +14,7 @@ Split change into 3 areas from what PR + session actually involve, little overla
 
 Spawn 3 agents concurrently with the exposed multi-agent tools, then wait for all 3. Fresh context each: Codex → `fork_turns: "none"`; Antigravity → `invoke_subagent`, not forked, same workspace, lead's model; Harness-Core → 3 `helper` calls in one turn (fresh context by design). No secrets or private data in briefs.
 
-Codex lead: launch the Gemini seat right after ([gemini-reviewer.md](gemini-reviewer.md)). Gate or run trouble → `Gemini: skipped` or `Gemini: failed` as the reference classifies it. Never blocks. Wait for all 3, plus the Gemini command when launched.
+Right after, read [gemini-reviewer.md](gemini-reviewer.md) and launch what it asks for: `neon-review` when required (either lead), else the optional Gemini seat (Codex lead). Wait for all 3, plus that command when launched.
 
 ## Brief
 
