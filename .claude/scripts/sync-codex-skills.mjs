@@ -305,6 +305,7 @@ const locked = new Set(Object.keys(locks.locks));
 // Retired skills and the skills that took over their behavior. A copy that reappears from an
 // old sync only warns.
 const retired = {
+  "advocate": "why",
   "automate-me": "refine",
   "long-horizon-swarm": "long-horizon and long-horizon-workflows",
   "unslop": "caveman and writing",

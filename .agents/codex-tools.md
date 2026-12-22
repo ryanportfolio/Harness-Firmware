@@ -12,4 +12,4 @@ Use the available Codex equivalent, not a memorized tool name.
 | `AskUserQuestion` | Current input tool, or ask directly |
 | `Workflow` | No direct equivalent; manually orchestrate agents |
 
-`multi_agent = true` does not prove a session exposes agent tools. If unavailable, fall back to the main thread only when independence is not part of the result. Never claim `$impartial-review`, `$advocate`, or `$why` ran as designed without an independent agent. Code-mode `wait` resumes an exec cell; it is not a subagent wait tool. Git and outward actions still follow `AGENTS.md`.
+`multi_agent = true` does not prove a session exposes agent tools. If unavailable, fall back to the main thread only when independence is not part of the result. Never claim `$impartial-review` or `$why` ran as designed without an independent agent. Code-mode `wait` resumes an exec cell; it is not a subagent wait tool. Git and outward actions still follow `AGENTS.md`.

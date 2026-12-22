@@ -320,13 +320,18 @@ condensed.
 
 ### Removed
 
+- `advocate` skill. `/why` now covers it: point it at a change already made
+  (`/why this change`) and it asks whether the change should exist, checks it
+  against the project's rules, and ends with keep, revise or drop. Plain `/why`
+  still reviews the last recommendation. Existing projects keep their copy of
+  `advocate` until it is deleted by hand.
 - `compact-review` skill. `/smart-compact` replaces it with the same review
   prompt and runs `/compact` itself, so there is no longer a way to get the
   instructions without compacting. It was Claude-only, so Codex loses nothing.
 - Caveman's `lite`, `full` and `ultra` levels, and the unused Wenyan (classical
   Chinese) variant. Caveman now has one style; `/init-project` offers normal
-  prose as the only alternative. `/why` and `/advocate` reviews, which used
-  `full`, are now short and in normal grammar.
+  prose as the only alternative. `/why` reviews, which used `full`, are now
+  short and in normal grammar.
 - Leftover folders of retired skills: `.claude/skills/writing-skills/` and
   `.agents/skills/writing-skills/` (the old manuals, examples and scripts, with
   no `SKILL.md`) and `.agents/skills/humanizer/` (one `patterns.md`, superseded
