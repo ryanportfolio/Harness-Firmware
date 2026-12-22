@@ -6,7 +6,7 @@ description: "Pressure-test a recommendation with one fresh reviewer: on /why, o
 
 User typed `/why` on a recommendation you just gave (library, approach, file layout, fix, tradeoff call). Give a quick, honest look: why it matters, real reasoning, what it might be missing. They can already see the pick: don't re-explain the conversation; explain and pressure-test the *pick*.
 
-**Triggers:** the explicit `/why` command, or self-run before you present a weighty recommendation (see "Self-run mode" below and the caveman skill's questions rule). The word "why" used normally in conversation is not a trigger — never fire on it.
+**Triggers:** the explicit `/why` command, or self-run before you present a weighty recommendation (see "Self-run mode" below). The word "why" used normally in conversation is not a trigger — never fire on it.
 
 Not `/impartial-review`: one fresh subagent for distance, rest done yourself, fast.
 
@@ -34,7 +34,7 @@ Before dispatch → read [references/reviewer.md](references/reviewer.md) (model
 
 ## Self-run mode
 
-When you run this yourself before presenting a pick:
+Run this yourself before presenting a weighty pick: one that is hard to undo, has two or more real options, or puts real time or money at stake. Skip it for a simple yes or no.
 
 - The pick under review is the recommendation you are about to give, not your previous turn. Feed the subagent that draft plus the user message that prompted it.
 - Do Steps 2 and 3 as written.
@@ -53,6 +53,6 @@ Brief opens with a `/why` step (session chip from `start_session` `own_initiativ
 
 ## Step 4: Write the review
 
-Before writing → read [references/review-format.md](references/review-format.md) (section rules, style, worked example, anti-patterns). Shape: one-line restate → `### Why it matters` (1-3 sentences, only fixed header) → real reasoning → what it could be missing (incl. reviewer's flags) → alternatives only if real → calibrated bottom line. Short. Terse fragments without abbreviations or arrows, even in caveman ultra.
+Before writing → read [references/review-format.md](references/review-format.md) (section rules, style, worked example, anti-patterns). Shape: one-line restate → `### Why it matters` (1-3 sentences, only fixed header) → real reasoning → what it could be missing (incl. reviewer's flags) → alternatives only if real → calibrated bottom line. Short. Terse fragments without abbreviations or arrows.
 
 This skill **reviews and explains — it does not implement.** No file edits while running it. If the review changes the user's mind, that's a separate follow-up. Session-brief mode is the one exception: after a confirmed or refined check, the brief's own work proceeds.

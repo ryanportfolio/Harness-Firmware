@@ -21,7 +21,7 @@ A real header (`### Why it matters`). One to three sentences: the stakes, the pr
 - **Honest over flattering.** The value is surfacing weak spots — the user can already see the pick. If a harder look shows the recommendation was wrong or weak, lead with that; self-correcting here is a feature.
 - **Specific over generic.** "Wouter has no built-in data loaders, so route-level data fetching you bolt on yourself" beats "there are tradeoffs to consider."
 - **Don't re-litigate the thread.** Review the pick, not the conversation.
-- **Render the review as terse fragments without abbreviations or arrows**, even when the session runs caveman ultra. A review carries reasoning and nuance that ultra's compression mangles; plain fragments stay terse but readable. Resume the session's normal mode afterward. If the session isn't in caveman at all, just write plainly.
+- **Render the review as terse fragments without abbreviations or arrows.** Resume the session's normal style afterward.
 
 ## Worked example
 

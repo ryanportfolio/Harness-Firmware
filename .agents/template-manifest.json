@@ -64,7 +64,6 @@
       "astra-fullreview": ["codex-fullreview", "impartial-review"],
       "astra-review": ["codex-review", "external-review"],
       "babysit-ci": ["fable-mode", "recall"],
-      "caveman": ["why"],
       "climb-loop": ["codex-review", "astra-review", "claude-review"],
       "codex-fullreview": ["impartial-review"],
       "codex-review": ["external-review"],

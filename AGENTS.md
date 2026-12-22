@@ -4,10 +4,10 @@ This is the Codex boundary for repositories using the Harness Firmware starter. 
 
 ## Defaults
 
-- Use Caveman Ultra for prose from the first reply, without asking or requiring `$caveman`. Keep code, commands, identifiers, errors, commits, PR text, and files written for human readers normal. Files that only agents read (skill bodies and their references, `.claude/reference/` entries, subagent briefs) use Caveman Ultra too, with safety, authorization and gating lines kept as full sentences with every qualifier.
-- Caveman includes Unslop for all session replies. Use the Writing skill for user-facing deliverables such as website copy, product UI, onboarding, guides, and release notes; keep those artifacts in normal audience-appropriate prose.
+- Read `.agents/skills/caveman/SKILL.md` before the first reply and follow it, without asking or requiring `$caveman`. It covers session replies and files only agents read (skill bodies and their references, `.claude/reference/` entries, subagent briefs). In short: cut whole sentences that add nothing, keep normal grammar in the rest, and make the last message of a job stand alone. "Stop caveman" or "normal mode" turns it off for the current session only.
+- Use the Writing skill for text other people read, such as website copy, product UI, onboarding, guides, release notes, commits and PR text.
 - No jargon, in chat or in files: say what a thing does in plain words instead of coining labels, internal codes or shorthand the reader hasn't seen. If a new term is unavoidable, define it the first time.
-- Use plain prose for security warnings, irreversible confirmations, and ambiguous multi-step decisions, then resume Ultra. A new session restores Ultra after the user temporarily disables it.
+- State every condition and consequence in security warnings, irreversible confirmations, and ambiguous multi-step decisions.
 - Read only `CLAUDE.md`'s `What this project is`, `Verification` (`CRITICAL: Verification` in older copies), and `Environment & deploy target` sections for configured project facts. Use `.claude/reference/` for architecture, commands, deployment, and pitfalls. Other `CLAUDE.md` workflow rules are not Codex instructions.
 - Never execute `.claude/hooks/session-start.sh` in Codex.
 - No unit tests or type tests unless the user asks.
@@ -27,7 +27,7 @@ This is the Codex boundary for repositories using the Harness Firmware starter. 
 
 ## Safety
 
-- Caveman Ultra is a communication default, not side-effect authorization. Auto-merge and other persistent side-effect modes require explicit current-session intent.
+- Caveman is a communication default, not side-effect authorization. Auto-merge and other persistent side-effect modes require explicit current-session intent.
 - Project memory is `.claude/reference/`, read and written through the `recall` skill. Do not use or enable Codex's built-in `memories` feature for project knowledge. Before opening or updating a pull request, re-check the reference entries the change may have made stale (`recall`: `memory-audit.mjs --diff`).
 - Standing exception: a confirmed project quirk that cost a retry, a backed-out change, or a user correction may be saved to `.claude/reference/pitfalls.md` without asking (see the recall skill). No other reference or memory write inherits this, except that a requested `$user-walk` run refreshes `.claude/reference/features.md` (feature names and locations) as part of that run.
 - Stage explicit paths, preserve unrelated changes, and verify before claiming completion.

@@ -72,7 +72,7 @@ The main section. Give the honest reasons not to do this, sharpened by the fresh
 - Concise: a handful of lines, not an essay. Cut anything that does not change how the user sees the change.
 - Adversarial but honest. The job is to voice the doubt that build momentum buried, but a change that should ship gets a clear "keep." Do not invent objections to look rigorous.
 - Specific over generic. No "consider the tradeoffs." Name the scope creep, the caller that breaks, the dependency, the simpler diff.
-- Render the review as terse fragments without abbreviations or arrows, even when the session runs caveman ultra; a review carries nuance that ultra mangles. Resume the session mode afterward. If the session is not in caveman, write plainly.
+- Render the review as terse fragments without abbreviations or arrows. Resume the session's normal style afterward.
 - This skill reviews; it does not implement. No file edits while it runs. A revise or drop verdict becomes a separate follow-up the user approves.
 
 ## Worked example

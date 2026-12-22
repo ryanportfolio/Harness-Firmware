@@ -71,7 +71,7 @@ The meat. Honest reasons not to do this, sharpened by the fresh reviewer + proje
 - **Concise.** Handful of lines, not an essay. Cut anything not changing how user sees the change.
 - **Adversarial but honest.** Job = voice the doubt build-momentum buried — but a change that genuinely should ship gets a clear "keep." Don't invent objections to look rigorous.
 - **Specific > generic.** No "consider the tradeoffs." Name the scope creep, the caller that breaks, the dep, the simpler diff.
-- **Render as terse fragments without abbreviations or arrows** even when session runs caveman ultra; a review carries nuance ultra mangles. Resume session mode after. Session not in caveman → write plainly.
+- **Render as terse fragments without abbreviations or arrows.** Resume the session's normal style afterward.
 - Skill **reviews — does not implement.** No file edits while running. Verdict revise/drop → separate follow-up user green-lights.
 
 ## Worked example

@@ -337,6 +337,15 @@ condensed.
 
 ### Changed
 
+- `caveman` is rewritten. It now cuts whole sentences that add nothing and
+  keeps normal grammar in the rest, instead of dropping articles and using
+  arrows and abbreviations. The message that ends a job says where the work
+  stands, what you need to do, whether it is ready to merge, what changed and
+  why, and what is unchecked. There is no `ultra` level any more. The output
+  style and both skill copies carry identical rules, and the session-start
+  hook names the style without restating it. Subagents and new skill files
+  follow the same style. Code-diff cleanup moved to the `writing` skill, and
+  the rule for when to run `why` moved into `why`.
 - `wow-loop` runs in waves of three writers. Each writer works on its own
   copy of the current best result. Once all three outputs are frozen, each
   writer compares all three, and the next wave gets the lessons from every
