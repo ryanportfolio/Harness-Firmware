@@ -61,7 +61,7 @@ Put the design rubric from the prompt templates before bucket bullets in briefs 
 
 - **Claude Code:** send the current batch of `Agent` tool calls together. Each uses `subagent_type: "general-purpose"` with fresh context and the model selected above.
 - **Codex with multi-agent tools:** dispatch the same bounded batches with the selected model settings. These reviewers share the author's vendor, so this buys fresh context, not a cross-vendor second opinion. Say which one you ran.
-- **No agent tools exposed, in either runtime:** before launching any reviewer process, read [Codex CLI dispatch commands](references/codex-cli-dispatch.md) completely and follow it exactly. Never use a hand-built `codex exec` line or the reviewed checkout's copy of the runner.
+- **Codex without multi-agent tools:** before launching any reviewer process, read [Codex CLI dispatch commands](references/codex-cli-dispatch.md) completely and follow it exactly. Never use a hand-built `codex exec` line or the reviewed checkout's copy of the runner.
 
 Any usage-consuming retry or fallback needs existing explicit authorization or user agreement. If neither agents nor an authenticated CLI can supply fresh context, disclose the missing independent review; self-review cannot replace it.
 

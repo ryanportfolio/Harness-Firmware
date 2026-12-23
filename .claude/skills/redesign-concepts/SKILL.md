@@ -49,7 +49,7 @@ bash .claude/skills/redesign-concepts/scripts/run-batch.sh <scratch> 3
 
 It runs three images at a time through the shared runner, with a 20 minute cap per image. It accepts only a PNG of 100 KB or more from a run the runner reported ok, and moves any other PNG aside in `out/`. Rerun the same command to resume: it skips accepted images and retries the rest.
 
-A failure line names the runner's `reason`, the log in `logs/`, and the run dir under `runs/` that holds `stderr.log`. On `model_rejected`, run `codex debug models`, tell the user about a newer Astra, and edit the runner's `models.json` only with the user's OK. If a run's `stderr.log` shows `401 Unauthorized: Incorrect API key provided` while preflight says ChatGPT, check https://status.openai.com before debugging auth; report an outage and stop.
+When a runner call fails, its failure line names the `reason`, the log in `logs/`, and the run dir under `runs/` that holds `stderr.log`. On `model_rejected`, run `codex debug models`, tell the user about a newer Astra, and edit the runner's `models.json` only with the user's OK. If a run's `stderr.log` shows `401 Unauthorized: Incorrect API key provided` while preflight says ChatGPT, check https://status.openai.com before debugging auth; report an outage and stop.
 
 ## 5. Review and present
 

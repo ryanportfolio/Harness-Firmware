@@ -27,7 +27,8 @@ the requested starting state. Isolate concurrent work when needed; give concurre
 separate ports and build directories. Confirm the preview serves the intended checkout.
 
 Independent review requires separate agents: self-review never establishes acceptance, and
-reading code never establishes a visual. Spawn subagents with `fork_turns: "none"`
+reading code never establishes a visual. Every visual verdict comes from a capture the
+verdict-giver read. Spawn subagents with `fork_turns: "none"`
 and self-contained briefs by default. Critics always start fresh. Use native subagents,
 not new sidebar tasks. Honor explicit user model choices; otherwise inherit the configured
 model. Report an unavailable requested model rather than silently substituting it.
@@ -164,7 +165,7 @@ Severity anchors, copied verbatim into every critic brief so mismatched labels h
 - major: a flaw a typical user notices in normal use without looking for it.
 - minor: a trained eye finds it, or it shows only at an edge state, zoom, or timing.
 
-Critics collect their own captures and run relevant checks. They can write
+Critics collect and inspect their own captures and run relevant checks. They can write
 evidence but cannot edit the deliverable or orchestrator state.
 
 Each critic returns the inspected content/contract versions, per-check passed/failed/
@@ -210,8 +211,8 @@ a preference or tie with visible reasons tied to criteria. Record recognizable r
 that limit blinding. Follow the comparison conditions in the visual review reference.
 
 Resolve disagreement through cited evidence and requirements. Preference votes cannot
-establish fidelity or correctness. Record residual taste differences without inventing
-a threshold after results arrive or rerunning judges to obtain favorable votes.
+establish fidelity or correctness, and are never acceptance gates. Record residual taste
+differences without inventing a threshold after results arrive or rerunning judges to obtain favorable votes.
 
 ## 7. Accept or hand off
 
