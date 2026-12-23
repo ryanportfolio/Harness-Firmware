@@ -1,5 +1,7 @@
 # Loading and delivery
 
+Measuring a web page load in Chrome: use the [page-load rig](page-load-rig.md).
+
 ## Readiness
 
 Measure journey user needs: launch/navigation → visible content → successful first action. Record intermediate milestones when they explain delay. Hidden spinner, earlier skeleton, deferred handler ≠ readiness. A loader may become the measured paint element; identify what FCP/LCP represents and retain separate content-reveal and successful-first-action milestones.

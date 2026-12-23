@@ -1,6 +1,6 @@
 ---
 name: perf-loop
-description: "Measured optimization rounds with independent review: FPS, loading, latency, throughput, resources; no named target → triage every dimension first. Use: /perf-loop, broad perf requests. Skip isolated fixes."
+description: "Measured optimization rounds with independent review: FPS, loading, latency, throughput, resources; no named target → triage every dimension first. Use: /perf-loop, broad perf requests, slow site, PageSpeed/Lighthouse score, Core Web Vitals, 'did that optimization help', before shipping bundling/preload/lazy-load/font/image changes. Skip isolated fixes with nothing to measure."
 ---
 
 # Performance loop
@@ -13,10 +13,13 @@ ID key user journeys, workload, target devices, existing perf budgets. Infer san
 
 Check exposed tools before promising profiling, browser capture, or independent review. Preflight chosen measurement method w/ 1 real run; inspect output. Missing capability → narrower claim: code inspection yields hypotheses, never proof of runtime gain. Report gap; finish useful authorized work w/o claiming full gate passed. For a named browser/device, preflight that target; another engine or emulated viewport supports only a separately labeled diagnostic. Record which timing, trace and memory methods actually work.
 
+Quick check: when the request is only to measure one URL or compare one before/after pair, use the [page-load rig](references/page-load-rig.md) alone and report the result. No triage, rounds or reviewers.
+
 Load only relevant guidance:
 
 - [Rendering and interaction](references/rendering.md): FPS, frame pacing, games, animation, responsiveness, visual quality.
 - [Loading and delivery](references/loading.md): startup, page loads, assets, bundles, network requests, readiness.
+- [Page-load rig](references/page-load-rig.md): bundled Chrome scripts that probe a URL, serve a build and A/B two builds; read it for every web page-load measurement.
 - [Services and resources](references/services.md): APIs, DBs, throughput, memory, CPU, disk, sustained workloads.
 - [Chromium](references/chromium.md): Chrome/Edge traces, DevTools insights, CDP counters, CPU + network throttling, CPU profiles via Playwright; no DevTools MCP needed.
 - [Firefox](references/firefox.md): Firefox-specific capture, graphics diagnosis and memory tools when Firefox is a target or behaves differently from another browser.
@@ -42,6 +45,8 @@ Control cache state, warmup, resolution, quality settings, concurrency, random s
 Separate relevant phases: initial startup, first action, steady animation, settled idle, hidden/resumed state and repeated navigation. Keep initial stalls in their own window; a rolling steady-state average must not erase them. Protect adjacent phases affected by a fix without expanding a narrow request into an unrelated audit.
 
 Save the scenario, protocol and run identities before long runs. Pilot enough of the real journey to validate collection and settled-state signals, then expand for repeatability or suspected accumulation. If extra cycles cannot answer the question with available tools, change the measurement path instead of extending the run.
+
+Web page-load target → measure baseline + candidates with the [page-load rig](references/page-load-rig.md), ≥10 interleaved runs per build.
 
 Repeat baseline enough to expose variation. Quick deterministic scenarios: ≥3 runs to start; expensive/noisy workloads need justified sample plan. Keep raw measurements, sample counts, units, distributions. Tiny sample ≠ reliable tail percentile. Fix measurement window + exclusion rules before evaluating candidates; keep + explain invalid runs, never silently drop inconvenient results.
 
