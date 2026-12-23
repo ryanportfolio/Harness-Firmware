@@ -110,6 +110,7 @@ This stage is coverage, not filtering: report every violation you find,
 including uncertain or low-severity ones, tagged with confidence and severity.
 The main-session merge step verifies and ranks. Do not invent violations;
 fabrication is the only thing to omit.
+Report only project-rule violations. (Omit this line in a combined tiny-diff prompt.)
 
 ## Required reading (do this BEFORE looking at the diff)
 

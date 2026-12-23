@@ -342,6 +342,10 @@ condensed.
 
 ### Changed
 
+- `wow-loop`, `writing`, `redesign-concepts`, `impartial-review` and `why` are
+  shorter: repeated rules are stated once and text that a script already
+  enforces is gone. `why` no longer opens a separate reviewer file on every
+  run. The Codex copies got the same edits where they had the same text.
 - `caveman` is rewritten. It now cuts whole sentences that add nothing and
   keeps normal grammar in the rest, instead of dropping articles and using
   arrows and abbreviations. The message that ends a job says where the work
