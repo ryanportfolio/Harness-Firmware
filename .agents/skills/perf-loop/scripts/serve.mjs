@@ -37,11 +37,12 @@ function arg(name, def) {
   return v === undefined || v.startsWith('--') ? true : v;
 }
 
-const root = path.resolve(String(arg('dir', 'dist/public')));
+const dir = path.resolve(String(arg('dir', 'dist/public')));
 const port = Number(arg('port', 5301));
 const useH2 = arg('http2', false) === true;
 const spa = arg('no-spa', false) !== true;
-if (!fs.existsSync(root)) { console.error(`no such directory: ${root}`); process.exit(1); }
+if (!fs.existsSync(dir)) { console.error(`no such directory: ${dir}`); process.exit(1); }
+const root = fs.realpathSync(dir);
 
 const TYPES = {
   '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css',
@@ -64,8 +65,8 @@ function brotli(key, buf) {
 }
 
 // A throwaway localhost cert per server start, made in a private OS temp folder and
-// deleted once read, so no private key stays on disk or lands in a repo. Chrome is
-// driven with --ignore-certificate-errors by probe.mjs, so trust is irrelevant;
+// deleted once read, so it never lands in a repo. Nothing trusts it: probe.mjs
+// ignores certificate errors for local URLs.
 // TLS is here only because browsers refuse cleartext h2.
 function makeCert() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'perf-serve-cert-'));
@@ -84,17 +85,21 @@ function makeCert() {
     process.exitCode = 1;
     return null;
   } finally {
-    fs.rmSync(dir, { recursive: true, force: true });
+    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
   }
 }
 
 function respond(req, res, urlPath) {
   const accepts = /\bbr\b/.test(req.headers['accept-encoding'] || '');
   let file = path.join(root, urlPath);
-  if (!file.startsWith(root)) { res.writeHead(403); return res.end(); }
-  if (!fs.existsSync(file) || fs.statSync(file).isDirectory()) {
+  if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, 'index.html');
+  // Compare real paths, so neither `..` nor a link can reach outside the build.
+  const inside = (p) => { const r = path.relative(root, p); return r !== '..' && !r.startsWith('..' + path.sep) && !path.isAbsolute(r); };
+  if (!inside(fs.existsSync(file) ? fs.realpathSync(file) : file)) { res.writeHead(403); return res.end(); }
+  if (!fs.existsSync(file)) {
     if (!spa) { res.writeHead(404, { 'content-type': 'text/plain' }); return res.end('not found'); }
     file = path.join(root, 'index.html');
+    if (!fs.existsSync(file)) { res.writeHead(404, { 'content-type': 'text/plain' }); return res.end('no index.html in the build'); }
   }
   const ext = path.extname(file).toLowerCase();
   const raw = fs.readFileSync(file);

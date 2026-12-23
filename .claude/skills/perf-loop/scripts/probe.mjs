@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // probe.mjs — Lighthouse-shaped performance probe driven by headless Chrome over
-// the DevTools Protocol. Zero npm deps (Node 21+ for global WebSocket; verified
+// the DevTools Protocol. Zero npm deps (Node 22+ for global WebSocket; verified
 // on Node 24). Works against any URL: production, staging, or a local server.
 //
 //   node probe.mjs --url https://example.com/
@@ -16,9 +16,10 @@
 //
 // Exports probe() so ab.mjs can drive it without re-spawning a CLI per run.
 import { spawn, execFileSync } from 'node:child_process';
-import { mkdtempSync, existsSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, existsSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve as resolvePath } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 // Lighthouse's own emulation presets. Matching them is what makes local numbers
 // comparable to a PageSpeed Insights run instead of merely internally consistent.
@@ -53,6 +54,9 @@ export function findChrome() {
 
 // Every probe's Chrome profile folder starts with this; leftovers are found by it.
 const PROFILE_PREFIX = join(tmpdir(), 'perf-probe-');
+// Written into each profile folder, so a browser is only ever closed if a probe made its profile.
+const MARKER = 'perf-loop-probe.marker';
+const isLocal = (url) => { try { return ['localhost', '127.0.0.1', '[::1]'].includes(new URL(url).hostname); } catch { return false; } };
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -62,6 +66,8 @@ class CDP {
     return new Promise((res, rej) => {
       this.ws.onopen = res;
       this.ws.onerror = (e) => rej(new Error('ws ' + (e.message || 'error')));
+      // A crashed browser must fail the run, not hang it.
+      this.ws.onclose = () => { for (const p of this.pending.values()) p.reject(new Error('Chrome closed the connection')); this.pending.clear(); };
       this.ws.onmessage = (m) => {
         const msg = JSON.parse(m.data);
         if (msg.id && this.pending.has(msg.id)) {
@@ -94,7 +100,10 @@ class CDP {
 
 // Injected before any page script so the observers are installed ahead of the
 // entries they need to catch. buffered:true covers anything that beat us anyway.
-const OBSERVER = `
+// Wrapped in a function so its names cannot collide with the page's own.
+const OBSERVER = `(() => {
+// CLS is the worst session window: shifts under 1 s apart, 5 s at most.
+let winStart = 0, winLast = -Infinity, winSum = 0;
 window.__perf = { lcp: null, cls: 0, longTasks: [], shifts: [] };
 const label = (n) => {
   if (!n || !n.tagName) return '?';
@@ -112,7 +121,9 @@ try {
   new PerformanceObserver((l) => {
     for (const e of l.getEntries()) {
       if (e.hadRecentInput) continue;
-      window.__perf.cls += e.value;
+      if (e.startTime - winLast >= 1000 || e.startTime - winStart >= 5000) { winStart = e.startTime; winSum = 0; }
+      winLast = e.startTime; winSum += e.value;
+      window.__perf.cls = Math.max(window.__perf.cls, winSum);
       window.__perf.shifts.push({ t: e.startTime, v: e.value, srcs: (e.sources || []).map((s) => label(s.node)).slice(0, 3) });
     }
   }).observe({ type: 'layout-shift', buffered: true });
@@ -122,7 +133,7 @@ try {
     for (const e of l.getEntries()) window.__perf.longTasks.push({ t: e.startTime, d: e.duration });
   }).observe({ type: 'longtask', buffered: true });
 } catch {}
-`;
+})();`;
 
 function typeOf(url, mime) {
   const u = url || '';
@@ -156,18 +167,18 @@ function toWaves(rows, gapMs = 400) {
  * One measured page load. Spawns its own Chrome, kills it on the way out.
  * Returns the full report object.
  */
-export async function probe({ url, profile = 'mobile', settleMs = 9000, port } = {}) {
+export async function probe({ url, profile = 'mobile', settleMs = 9000 } = {}) {
   const P = PROFILES[profile];
   if (!P) throw new Error(`unknown profile "${profile}" (mobile | desktop | none)`);
-  const dbgPort = port || 9400 + (process.pid % 300) + Math.floor(Math.random() * 60);
   const chromeBin = findChrome();
   const userDir = mkdtempSync(PROFILE_PREFIX);
-  // --ignore-certificate-errors so a local https rig with a self-signed cert
-  // (the only way to test h2/h3 locally) is measurable without ceremony.
+  writeFileSync(join(userDir, MARKER), '');
+  // Certificate errors are ignored for local URLs only: serve.mjs uses a self-signed
+  // cert, while a bad certificate on a real site has to show up as a failure.
   const chrome = spawn(chromeBin, [
-    '--headless=new', '--ignore-certificate-errors', '--disable-gpu', '--no-sandbox',
+    '--headless=new', '--disable-gpu', ...(isLocal(url) ? ['--ignore-certificate-errors'] : []),
     '--hide-scrollbars', '--no-first-run', '--no-default-browser-check', '--disable-extensions', '--mute-audio',
-    `--remote-debugging-port=${dbgPort}`, `--user-data-dir=${userDir}`, 'about:blank',
+    '--remote-debugging-port=0', `--user-data-dir=${userDir}`, 'about:blank',
   ], { stdio: 'ignore', windowsHide: true });
 
   let cdp;
@@ -175,6 +186,8 @@ export async function probe({ url, profile = 'mobile', settleMs = 9000, port } =
     let target;
     for (let i = 0; i < 200; i++) {
       try {
+        // Chrome picks a free port and writes it here, so this can only be our own browser.
+        const dbgPort = readFileSync(join(userDir, 'DevToolsActivePort'), 'utf8').split('\n')[0].trim();
         const list = await fetch(`http://127.0.0.1:${dbgPort}/json`).then((r) => r.json());
         target = list.find((t) => t.type === 'page' && t.webSocketDebuggerUrl);
         if (target) break;
@@ -207,9 +220,11 @@ export async function probe({ url, profile = 'mobile', settleMs = 9000, port } =
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: P.cpu });
     await cdp.send('Page.addScriptToEvaluateOnNewDocument', { source: OBSERVER });
 
+    cdp.events.length = 0; // about:blank's own load event must not count
     const wallStart = Date.now();
-    await cdp.send('Page.navigate', { url });
-    await cdp.waitEvent('Page.loadEventFired');
+    const nav = await cdp.send('Page.navigate', { url });
+    if (nav.errorText) throw new Error(`could not load ${url}: ${nav.errorText}`);
+    if (!await cdp.waitEvent('Page.loadEventFired')) throw new Error(`${url} did not finish loading in 45 s`);
     const wallLoadMs = Date.now() - wallStart;
     await sleep(settleMs);
 
@@ -253,6 +268,7 @@ export async function probe({ url, profile = 'mobile', settleMs = 9000, port } =
       if (started.has(e.params.requestId)) continue;
       const init = e.params.initiator || {};
       started.set(e.params.requestId, {
+        url: e.params.request.url,
         at: Math.round(e.params.timestamp * 1000),
         initType: init.type || '?',
         initBy: (init.stack?.callFrames?.[0]?.url || init.url || '').split('/').pop() || '',
@@ -267,7 +283,12 @@ export async function probe({ url, profile = 'mobile', settleMs = 9000, port } =
     }
     const failed = cdp.find('Network.loadingFailed')
       .filter((e) => !e.params.canceled)
-      .map((e) => ({ url: meta.get(e.params.requestId)?.url || '(unknown)', err: e.params.errorText }));
+      .map((e) => ({ url: meta.get(e.params.requestId)?.url || started.get(e.params.requestId)?.url || '(unknown)', err: e.params.errorText }));
+    // Chrome does not report a 404 as a failed load, so read the response status. Without
+    // this, a build that dropped a file would just look faster.
+    for (const m of meta.values()) {
+      if (m.status >= 400 && !m.url.endsWith('/favicon.ico') && !failed.some((f) => f.url === m.url)) failed.push({ url: m.url, err: `HTTP ${m.status}` });
+    }
 
     // Request timestamps are monotonic-clock seconds, not page-relative. Rebase
     // on the first request so wave offsets read as "ms after navigation start".
@@ -379,8 +400,8 @@ export function strayChromeCount() {
 
 /**
  * Browsers an interrupted probe left behind: our own profile folder on the
- * command line, and the process that launched them gone. The user's Chrome and
- * a probe still running in another session never match.
+ * command line, our marker file inside it, and the process that launched them gone.
+ * The user's Chrome and a probe still running in another session never match.
  */
 export function leakedProbes() {
   try {
@@ -399,7 +420,8 @@ export function leakedProbes() {
     return procs
       .filter((x) => x.cmd.includes(`--user-data-dir=${PROFILE_PREFIX}`) && !/--type=/.test(x.cmd))
       .filter((x) => x.ppid <= 1 || !alive.has(x.ppid))
-      .map((x) => ({ pid: x.pid, dir: PROFILE_PREFIX + x.cmd.split(`--user-data-dir=${PROFILE_PREFIX}`)[1].match(/^\w*/)[0] }));
+      .map((x) => ({ pid: x.pid, dir: PROFILE_PREFIX + x.cmd.split(`--user-data-dir=${PROFILE_PREFIX}`)[1].match(/^\w*/)[0] }))
+      .filter((x) => existsSync(join(x.dir, MARKER)));
   } catch { return []; }
 }
 
@@ -408,7 +430,7 @@ export function prepareMachine() {
   const leaked = leakedProbes();
   for (const { pid, dir } of leaked) {
     killTree({ pid, kill: (s) => process.kill(pid, s) });
-    if (dir !== PROFILE_PREFIX) removeProfile(dir);
+    removeProfile(dir);
   }
   if (leaked.length) console.error(`Closed ${leaked.length} browser(s) left over from an interrupted probe.`);
   const stray = strayChromeCount();
@@ -446,8 +468,18 @@ async function cli() {
   }
   const profile = String(arg('profile', 'mobile'));
   const runs = Number(arg('runs', 1));
+  if (!Number.isInteger(runs) || runs < 1) {
+    console.error('--runs needs a whole number of 1 or more');
+    process.exitCode = 1;
+    return;
+  }
   const settleMs = Number(arg('settle', 9000));
   const jsonOut = arg('json', false);
+  if (jsonOut === true) {
+    console.error('--json needs a file name');
+    process.exitCode = 1;
+    return;
+  }
   const showWaterfall = arg('waterfall', false) === true;
 
   prepareMachine();
@@ -498,9 +530,9 @@ async function cli() {
     console.log('\nHeaviest unused JS');
     for (const c of last.unusedJs.slice(0, 8)) console.log(`  ${pad(c.unusedKb, 5)} KB unused of ${pad(c.totalKb, 5)} KB (${pad(c.pctUnused, 3)}%)  ${c.url.slice(0, 60)}`);
   }
-  if (last.failedRequests.length) {
+  if (reports.some((r) => r.failedRequests.length)) {
     console.log('\nFAILED REQUESTS');
-    for (const f of last.failedRequests) console.log(`  ${f.err}  ${f.url}`);
+    reports.forEach((r, i) => { for (const f of r.failedRequests) console.log(`  run ${i + 1}: ${f.err}  ${f.url}`); });
   }
   if (showWaterfall) {
     console.log('\nWaterfall');
@@ -509,6 +541,6 @@ async function cli() {
   if (jsonOut) console.log(`\nJSON written to ${jsonOut}`);
 }
 
-if (import.meta.url === `file://${process.argv[1].replace(/\\/g, '/')}` || process.argv[1]?.endsWith('probe.mjs')) {
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(resolvePath(process.argv[1]))).href) {
   cli().catch((e) => { console.error('PROBE FAILED:', e.message); process.exitCode = 1; });
 }

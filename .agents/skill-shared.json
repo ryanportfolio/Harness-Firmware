@@ -3,6 +3,7 @@
   "skills": {
     "climb-loop": ["references"],
     "conductor": ["references", "scripts"],
+    "perf-loop": ["scripts"],
     "product-walkthrough": ["references", "templates"],
     "user-walk": ["references", "scripts"]
   }

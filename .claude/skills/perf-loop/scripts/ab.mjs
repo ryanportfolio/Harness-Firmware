@@ -34,6 +34,10 @@ if (!a || !b || a === true || b === true) {
   process.exit(1);
 }
 const runs = Number(arg('runs', 10));
+if (!Number.isInteger(runs) || runs < 1) {
+  console.error('--runs needs a whole number of 1 or more');
+  process.exit(1);
+}
 const profile = String(arg('profile', 'mobile'));
 const settleMs = Number(arg('settle', 9000));
 const [labelA, labelB] = String(arg('labels', 'A,B')).split(',');
@@ -115,16 +119,21 @@ const lcpB = summarize(vals('b', 'lcpMs'));
 const fcpA = summarize(vals('a', 'fcpMs'));
 const fcpB = summarize(vals('b', 'fcpMs'));
 console.log('\nRead this before calling it a win:');
-console.log(`  LCP element ${labelA}: ${lastA.metrics.lcpElement}`);
-console.log(`  LCP element ${labelB}: ${lastB.metrics.lcpElement}`);
-if (lastA.metrics.lcpElement !== lastB.metrics.lcpElement) {
+const lcpEls = (arm) => [...new Set(results[arm].map((r) => r.metrics.lcpElement || '(none captured)'))].sort().join(' or ');
+console.log(`  LCP element ${labelA}: ${lcpEls('a')}`);
+console.log(`  LCP element ${labelB}: ${lcpEls('b')}`);
+if (lcpEls('a') !== lcpEls('b')) {
   console.log('  ^ different LCP elements: the arms are not measuring the same thing.');
 }
-if (fcpB.median > fcpA.median && lcpB.median < lcpA.median) {
+const haveAll = [fcpA, fcpB, lcpA, lcpB].every((s) => typeof s.median === 'number');
+if (haveAll && fcpB.median > fcpA.median && lcpB.median < lcpA.median) {
   console.log(`  ${labelB} trades FCP (+${fcpB.median - fcpA.median}ms) for LCP (${lcpB.median - lcpA.median}ms).`);
   console.log('  That is a real tradeoff, not a free win. Lighthouse weights LCP 25% and FCP 10%,');
   console.log('  but a slower first paint is felt, so decide deliberately rather than by score.');
 }
-if (lastB.failedRequests.length || lastA.failedRequests.length) {
-  console.log(`  failed requests: ${labelA}=${lastA.failedRequests.length} ${labelB}=${lastB.failedRequests.length} - fix before trusting anything above.`);
+const failedRuns = (arm) => results[arm].filter((r) => r.failedRequests.length).length;
+if (failedRuns('a') || failedRuns('b')) {
+  console.log(`  runs with failed requests: ${labelA}=${failedRuns('a')} ${labelB}=${failedRuns('b')} of ${runs} - fix before trusting anything above.`);
+  const seen = new Set([...results.a, ...results.b].flatMap((r) => r.failedRequests.map((f) => `${f.err}  ${f.url}`)));
+  for (const f of [...seen].slice(0, 10)) console.log(`    ${f}`);
 }

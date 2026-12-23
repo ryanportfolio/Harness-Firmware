@@ -1,6 +1,6 @@
 # Page-load rig
 
-Three scripts measure page loads in real headless Chrome: `probe.mjs` reports on one URL, `serve.mjs` serves a build locally, and `ab.mjs` compares two URLs. They need Node 21 or later, an installed Chrome (set `CHROME_BIN` if it is not found) and no npm packages.
+Three scripts measure page loads in real headless Chrome: `probe.mjs` reports on one URL, `serve.mjs` serves a build locally, and `ab.mjs` compares two URLs. They need Node 22 or later, an installed Chrome (set `CHROME_BIN` if it is not found) and no npm packages.
 
 In the commands, `<skill>` is the folder that holds this skill's SKILL.md, in a repo or in a personal install.
 
@@ -34,7 +34,8 @@ Read these first:
 
    ```bash
    git worktree add --detach ../perf-base HEAD
-   (cd ../perf-base && npm ci && npm run build)
+   npm --prefix ../perf-base ci
+   npm --prefix ../perf-base run build
    npm run build
    ```
 
@@ -46,7 +47,7 @@ Read these first:
    node <skill>/scripts/serve.mjs --dir dist --port 5302 --http2
    ```
 
-4. Compare. Ten runs per arm take several minutes, so run it in the background.
+4. Compare. Ten runs per arm take several minutes, so run it in the background. Without `--http2`, use `http://` in both URLs.
 
    ```bash
    node <skill>/scripts/ab.mjs --a https://127.0.0.1:5301/ --b https://127.0.0.1:5302/ --runs 10 --labels before,after
@@ -71,7 +72,7 @@ Read these first:
 - **Shared lazy dependencies.** A module reachable from two or more lazy chunks can be hoisted into a chunk every route loads. No chunking rule fixes that. Fix it at the source: reach the heavy module only through `import()`.
 - **Better metric, worse experience.** Preloading everything can improve LCP and delay first paint. Report both and let the user decide.
 - **Old build output.** Rebuild before measuring and check that the asset hashes are the ones you just built.
-- **Leftover browsers.** They take CPU and give a wrong number that looks plausible: one 4.2 s LCP read as 11.7 s. Both `probe.mjs` and `ab.mjs` first close browsers an interrupted probe left behind, found by profile folder and dead parent process. If a warning about other Chrome processes remains, ask the user to close Chrome or report the numbers with that caveat. Never kill Chrome by name (`taskkill /IM`, `pkill`).
+- **Leftover browsers.** They take CPU and give a wrong number that looks plausible: one 4.2 s LCP read as 11.7 s. Both `probe.mjs` and `ab.mjs` first close browsers an interrupted probe left behind, found by a marker in the profile folder and a dead parent process. If a warning about other Chrome processes remains, ask the user to close Chrome or report the numbers with that caveat. Never kill Chrome by name (`taskkill /IM`, `pkill`).
 
 ## Verify after deploy
 

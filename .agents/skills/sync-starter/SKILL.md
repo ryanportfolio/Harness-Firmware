@@ -64,14 +64,14 @@ node .claude/scripts/test-codex-contract.mjs
 
 Do this when the user asks to sync `CLAUDE.md` or its kernel rules, alone or as part of a pull. Work on a branch, never on `main`. In the template repo itself, edit `CLAUDE.md` directly instead.
 
-1. Read the template version (`git show starter/main:CLAUDE.md`) and the project's `CLAUDE.md` side by side, and sort every section:
+1. Do Step 1 first, so `starter/main` exists and is current. Then read the template version (`git show starter/main:CLAUDE.md`) and the project's `CLAUDE.md` side by side. Text that differs may be an older template version or the project's own choice, so check the template's history: `git log --oneline -S"<sentence from the project>" starter/main -- CLAUDE.md`. A hit means the project inherited it; no hit means the project wrote it. Still unsure → treat it as a conflict. Then sort every section:
    - **Shared rules** the project has not customized: update to the template's text. Add shared sections the project lacks.
    - **Filled in by the project** (verification, environment and deploy target, secrets, architecture, anything the template leaves empty or marks `FILL IN`): keep word for word. Never put a placeholder back over real content.
    - **Only in the project:** leave untouched.
 2. A section that is both customized by the project and changed in the template is a conflict. Do not resolve it yourself: quote both versions in chat, numbered, and wait for the user's pick.
 3. Never copy or check out the template's file over the project's. That erases the project's configuration.
 4. Show the diff and list which sections were updated, kept and in conflict. Leave `.claude/reference/*` alone.
-5. Ship per Step 5. If the branch already has an open PR (`gh pr list --head <branch> --state open --json number` prints a non-empty list), push to it instead of opening a second.
+5. Ship per Step 5, and stage `CLAUDE.md` by name: it is not one of the pulled paths. If the branch already has an open PR (`gh pr list --head <branch> --state open --json number` prints a non-empty list), push to it instead of opening a second.
 
 ### Step 5: ship
 
