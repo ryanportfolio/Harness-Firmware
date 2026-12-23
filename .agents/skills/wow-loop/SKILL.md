@@ -13,12 +13,12 @@ answer it directly or ask whether to run it. Explicit invocation enables this wo
 even for a small artifact. Discussing or editing the skill does not.
 
 Maintain this native Codex skill directly. Arena explores competing approaches; lab
-supports human tuning. Neither is required. This workflow owns its resume state without
-nesting another orchestration skill.
+supports human tuning. Neither is required, and this workflow nests no other
+orchestration skill.
 
-When recording review evidence or presenting before/after artifacts, read the packaged
-[evidence report](references/evidence-report.md) and retain this workflow's acceptance gates.
-Carry its applicable evidence requirements into critic briefs.
+When recording review evidence or presenting before/after artifacts, read the
+[evidence report](references/evidence-report.md), keep this workflow's acceptance gates,
+and carry its applicable evidence requirements into critic briefs.
 
 ## 1. Preflight
 
@@ -26,9 +26,12 @@ Inspect the artifact, project requirements, current edits, and exposed tools. Pr
 the requested starting state. Isolate concurrent work when needed; give concurrent servers
 separate ports and build directories. Confirm the preview serves the intended checkout.
 
-Independent review requires separate agents. Spawn subagents with `fork_turns: "none"`
+Independent review requires separate agents: self-review never establishes acceptance, and
+reading code never establishes a visual. Every visual verdict comes from a capture the
+verdict-giver read. Spawn subagents with `fork_turns: "none"`
 and self-contained briefs by default. Critics always start fresh. Use native subagents,
-not new sidebar tasks. Honor explicit user model choices; otherwise inherit the configured model. Report an unavailable requested model rather than silently substituting it.
+not new sidebar tasks. Honor explicit user model choices; otherwise inherit the configured
+model. Report an unavailable requested model rather than silently substituting it.
 If independent context or a required evidence tool is unavailable, record the affected
 check as unavailable and continue useful work without claiming that gate passed.
 
@@ -78,10 +81,9 @@ they do not block unrelated local progress.
 
 Items: when the deliverable is a set of like things (49 icons, every skill card, each
 page of a deck), write one shared rubric of three to six checks, instantiated per item as
-`<check>@<item>`, plus item-specific checks only where an item differs. The item is the
-review unit: each gets its own captures and verdicts, never one verdict for the set. The
-module stays the writing unit: items that share files (one sprite sheet, one card
-component) belong to the same module, with one writer per isolated copy. Critics may review items in
+`<check>@<item>`, plus item-specific checks only where an item differs. Each item gets its
+own captures and verdicts, never one verdict for the set. Items that share files (one
+sprite sheet, one card component) belong to the same module. Critics may review items in
 batches within capacity. Rank repairs by the check failing on the most items, then the
 most failed mandatory checks per item, then severity.
 
@@ -97,18 +99,18 @@ flaws: propose which named checks become nonblocking for this run and why, let t
 confirm, and record a contract amendment with a neutral ID (`relax-1`) that does not
 reveal the target. Nothing is inferred from the number alone. If the user cannot be asked,
 keep standard acceptance and say so. The user's wording lives only in state, which no
-critic or judge receives. The workflow never produces a score of its own; only the final
-report quotes the user's wording. A bar stated as standing policy for a kind of work is
-offered for the project's durable reference notes at acceptance.
+critic or judge receives. Never ask an agent for a score, compute one or report one; only
+the final report quotes the user's wording. A bar stated as standing policy for a kind of
+work is offered for the project's durable reference notes at acceptance.
 
 Baseline: when the user named a target score, asked for before/after, or the work is a
 set of items, run one review-only pass on the untouched deliverable after acceptance is
 fixed and before any writer starts, even when mandatory scripted checks already fail;
-record those failures. It records each item's starting check results and findings and
-consumes no implementation round. In items mode, compare the failing items against the
-budget before the first writer: if the budget cannot plausibly reach them, say so and ask
-for more budget, a subset, or a priority order. If no valid baseline can be captured,
-label results current-only per the evidence report.
+record those failures. The pass records each item's starting check results and findings.
+In items mode, compare the failing items against the budget before the first writer: if
+the budget cannot plausibly reach them, say so and ask for more budget, a subset, or a
+priority order. If no valid baseline can be captured, label results current-only per the
+evidence report.
 
 ## 3. Checkpoint and resume
 
@@ -120,28 +122,32 @@ review, and before yielding. Agents write reports and captures to assigned paths
 Resume by reconciling actual content, evidence, contract amendments, and active workers.
 Invalidate affected passes and dependent checks after changes; retain unrelated verified
 progress. Select the next ready scope by blockers, severity, and dependencies. Resume
-never resets the budget or silently restarts the artifact.
+never silently restarts the artifact.
 
-Default: 12 implementation attempts across entire run = four full waves. One round =
-one writer on one module, regardless of item count. Reserve whole wave (default three) before
-launch, including first builds and repairs after final review. Failed or interrupted
-reservations still count. Resume never resets counts. Baseline, peer comparison and
-review-only passes cost no implementation attempts. Track critic retries separately;
-change evidence method after two consecutive identical review failures. Explicit user
-round, time, cost and review limits remain binding and override defaults. Finish pending
-review and required read-only checks within those limits even when no full wave fits.
+The default budget is 12 implementation attempts across the entire run, which is four full
+waves (section 4). One round, or attempt, is one writer on one module, regardless of item
+count. Reserve the whole wave before launch, including first builds and repairs after final
+review. Failed or interrupted reservations still count, and resume never resets counts.
+Baseline, peer comparison and review-only passes cost no attempts. Track critic retries
+separately; change the evidence method after two consecutive identical review failures.
+
+Explicit user round, time, cost and review limits remain binding and override defaults.
+Finish pending review and required read-only checks within those limits even when no full
+wave fits.
 
 ## 4. Implement and review
 
-Read [wave protocol](references/waves.md) before implementation and on resume.
-Default for every build or repair: launch three isolated writers simultaneously from the same
-incumbent on the same module. Freeze outputs → each writer compares all three →
-independent critique → keep incumbent unless evidence proves improvement. Feed lessons
-from all three to every writer in the next trio. Never silently fall back to solo work.
+Read [wave protocol](references/waves.md) before implementation and on resume. By default
+every build or repair is one wave: three isolated writers start at the same time from the
+same incumbent on the same module. Their outputs are frozen, each writer compares all
+three, and independent critics review the eligible candidates. The incumbent stays unless
+evidence proves an improvement, and lessons from all three go to every writer in the next
+wave. Writers never share writable paths, build directories or ports. Never silently fall
+back to solo work.
 
 Brief each writer with target, contract, ranked findings, dependencies, allowed paths,
 local checks and applicable browser rule. Require inspection of own captures and local
-checks before returning changed paths, evidence and known limits.
+checks before returning changed paths, evidence and known limits. Their reports are claims.
 
 Run mandatory scripted checks per candidate before acceptance review. Baseline and
 progress-only reviews may diagnose failures, never grant acceptance. Assign fresh,
@@ -154,12 +160,12 @@ Give critics the contract, references, baseline, artifact paths, permitted tools
 capture conditions, the browser rule, and the severity anchors below. Exclude builder
 explanations, the user's target score, and previous verdicts from initial assessment.
 
-Severity anchors, copied verbatim into every critic brief:
+Severity anchors, copied verbatim into every critic brief so mismatched labels hide no finding:
 - blocker: broken, wrong, or reads as something else; fails the goal in normal use.
 - major: a flaw a typical user notices in normal use without looking for it.
 - minor: a trained eye finds it, or it shows only at an edge state, zoom, or timing.
 
-Critics collect their own captures and run relevant checks. They can write
+Critics collect and inspect their own captures and run relevant checks. They can write
 evidence but cannot edit the deliverable or orchestrator state.
 
 Each critic returns the inspected content/contract versions, per-check passed/failed/
@@ -175,7 +181,7 @@ verdicts. When the orchestrator disputes a judged mandatory verdict or its sever
 the writer contests one with evidence, one second fresh experience critic judges that
 check from its own captures without seeing the first verdict; the stricter verdict stands
 unless a measurement refutes it, and the check is not re-judged again on the same content.
-Only the user waives a mandatory finding. Send ranked confirmed findings to the next trio.
+Only the user waives a mandatory finding. Send ranked confirmed findings to the next wave.
 Reproduce defects where possible and verify repairs under the same conditions. A
 nonreproducible defect stays unresolved until evidence supports closure.
 
@@ -186,10 +192,10 @@ After each wave, send one update covering all attempts: approaches, comparison g
 selection or retention reason, budget left, before/current captures for touched items
 or modules, change in mandatory passes and open findings by severity.
 
-Same check fails two waves running → record cause and change approach.
-Before a wave would reach or cross four attempts on one module,
-reassess strategy and decomposition within the remaining total budget. Never lower the
-bar or repeat identical attempts merely to obtain approval.
+If the same check fails two waves running, record the cause and change approach. Before a
+wave would reach or cross four attempts on one module, reassess strategy and decomposition
+within the remaining total budget. Never lower the bar or repeat identical attempts merely
+to obtain approval.
 
 ## 6. Review the whole
 
@@ -205,8 +211,8 @@ a preference or tie with visible reasons tied to criteria. Record recognizable r
 that limit blinding. Follow the comparison conditions in the visual review reference.
 
 Resolve disagreement through cited evidence and requirements. Preference votes cannot
-establish fidelity or correctness. Record residual taste differences without inventing
-a threshold after results arrive or rerunning judges to obtain favorable votes.
+establish fidelity or correctness, and are never acceptance gates. Record residual taste
+differences without inventing a threshold after results arrive or rerunning judges to obtain favorable votes.
 
 ## 7. Accept or hand off
 
@@ -237,16 +243,3 @@ checks were scripted and which judged, and that judged checks are judgments; wha
 changed; verification; residuals; and the absolute state path. A checkpoint
 supports later resume after context reset; it schedules nothing. Use a verified runtime
 scheduling capability only when the user requests scheduling.
-
-## Anti-patterns
-
-- Do not replace independent review with self-review or visual inspection with code reading.
-- Do not accept builder claims or captures that the reviewer did not inspect.
-- Do not trust one angle, one animation frame, or modules without whole-deliverable review.
-- Do not attach a passing verdict to changed content or missing evidence.
-- Do not filter away findings through mismatched severity labels.
-- Do not use numeric quality scores or preference votes as acceptance gates.
-- Do not ask an agent for a score, tell a critic the user's target, or report a computed score.
-- Do not give one verdict for a whole set of items, or an average where the bar applies to each item.
-- Do not leave an accepted, machine-checkable bar in `.tmp/` without offering to make it a test.
-- Do not weaken criteria, reset attempts on resume, or call budget exhaustion a pass.

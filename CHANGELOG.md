@@ -342,6 +342,10 @@ condensed.
 
 ### Changed
 
+- `wow-loop`, `writing`, `redesign-concepts`, `impartial-review` and `why` are
+  shorter: repeated rules are stated once and text that a script already
+  enforces is gone. `why` no longer opens a separate reviewer file on every
+  run. The Codex copies got the same edits where they had the same text.
 - `perf-loop` includes a page-load rig: `probe.mjs` measures a URL in real
   Chrome, `serve.mjs` serves a build over HTTP/1.1 or HTTP/2, and `ab.mjs`
   compares two builds with interleaved runs. A single measurement or one

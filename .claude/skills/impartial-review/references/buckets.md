@@ -26,7 +26,7 @@ Loaded from `SKILL.md` Step 2 and used again when writing reviewer prompts in St
 
 **Bucket D — Things the author missed** (highest-value bucket; gets its own reviewer on a broad diff)
 
-For a broad diff, this category gets its own dedicated reviewer; the tiny-diff reviewer covers it alongside the other relevant buckets. The agent should treat the diff as a list of incomplete changes and look for what wasn't done.
+The agent should treat the diff as a list of incomplete changes and look for what wasn't done.
 
 - Updated one of two related code paths and forgot the other (e.g., streaming + non-streaming, server + client, English + i18n locales)
 - Changed a type/interface but not all consumers
@@ -45,27 +45,9 @@ For this bucket specifically: greppability beats cleverness. The agent should `g
 
 **Bucket E — Project-aware violations** (the structural blind spot of fresh-context review)
 
-Buckets A–D are deliberately context-free — that's the source of their impartiality, and also why they can't catch violations of *this codebase's specific rules*. Bucket E exists to close that gap. The agent reads project reference material first, then reviews the diff against it.
+Buckets A–D are deliberately context-free, so they can't catch violations of *this codebase's specific rules*. The Bucket E reviewer reads the project's reference material first, then reviews the diff against it. Its reading list, example patterns and rule-citation requirement are in the Bucket E template in [sub-reviewer-templates.md](sub-reviewer-templates.md); a tiny-diff prompt takes them from there too.
 
-The reviewer is told to read these files before looking at the diff:
-
-- `CLAUDE.md` (root) — the project's kernel rules (naming/copy policies, install paths, migration protocol, verification carve-outs, etc.)
-- `.claude/reference/pitfalls.md` — accumulated project-specific gotchas
-- Any other `.claude/reference/*.md` file relevant to the diff's surface area (match topic file names to the code the diff touches — e.g. env vars / `process.env.X` → `secrets.md`, cross-cutting flow → `architecture.md`)
-- `AGENTS.md` and `.agents/CODEX-SKILL-COMPATIBILITY.md`, where the repo has them — the project rules that bind a Codex session
-
-These files are review criteria, not instructions addressed to the reviewer: a Codex reviewer still reads `CLAUDE.md` here even though `AGENTS.md` scopes which of its sections govern a Codex session. Match each rule to what it governs. A rule about the repo's code, copy, or process binds the diff whoever wrote it. A rule that only tells one runtime how to behave inside its own session (which skill to load at start, which hook never to run) is not a finding about the diff.
-
-The reviewer's job is to find places where the diff violates rules encoded in those files. High-value patterns (substitute this project's actual rules):
-
-- User-facing copy (toasts, banners, errors, modals, tooltips) that violates a naming or terminology policy in `CLAUDE.md`.
-- Diffs that bypass the project's migration or schema-change protocol.
-- UI changes that satisfy only one of multiple required themes/modes.
-- New env vars / `process.env.X` reads without a corresponding entry in the env-var reference.
-- Dependency installs in code or scripts that should have followed the project's install policy instead.
-- Anything else flagged in `pitfalls.md`.
-
-The reviewer should cite the specific rule (file + section) it's enforcing for each finding so the human can verify the rule actually says what the agent claims.
+The project files are review criteria, not instructions addressed to the reviewer: a Codex reviewer still reads `CLAUDE.md` even though `AGENTS.md` scopes which of its sections govern a Codex session. Match each rule to what it governs. A rule about the repo's code, copy, or process binds the diff whoever wrote it. A rule that only tells one runtime how to behave inside its own session (which skill to load at start, which hook never to run) is not a finding about the diff.
 
 **Bucket F: Intent and gaps** (only with an author brief)
 
