@@ -346,6 +346,13 @@ condensed.
   shorter: repeated rules are stated once and text that a script already
   enforces is gone. `why` no longer opens a separate reviewer file on every
   run. The Codex copies got the same edits where they had the same text.
+- `perf-loop` includes a page-load rig: `probe.mjs` measures a URL in real
+  Chrome, `serve.mjs` serves a build over HTTP/1.1 or HTTP/2, and `ab.mjs`
+  compares two builds with interleaved runs. A single measurement or one
+  before/after comparison can use the rig without rounds or reviewers.
+- `sync-starter` says how to merge the template's `CLAUDE.md` rules into a
+  project: which sections to update, which to keep word for word, and when to
+  stop and ask.
 - `caveman` is rewritten. It now cuts whole sentences that add nothing and
   keeps normal grammar in the rest, instead of dropping articles and using
   arrows and abbreviations. The message that ends a job says where the work
