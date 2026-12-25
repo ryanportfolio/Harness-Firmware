@@ -25,15 +25,15 @@ node .claude/scripts/jeeves/jeeves-run.mjs --dir "<checkout>" --preflight
 node .claude/scripts/jeeves/jeeves-run.mjs --dir "<checkout>" --run "<temp folder>"
 ```
 
-- Tell user the seven models, efforts and scope before launch. Claude uses Fable 5.2 high and Opus 5.6 medium through native Max. Codex uses `sol`, `sol-prev` and `astra` from `.claude/scripts/codex-run/models.json`. Gemini uses Neon high and xhigh. No plan-mode launcher.
+- Tell user the seven models, efforts and scope before launch. Claude uses Fable 5.2 high and Opus 5.6 medium through native Max. Codex uses `sol`, `sol-prev` and `astra` from `.claude/scripts/codex-run/models.json`. Gemini uses Helium xhigh and Neon high. No plan-mode launcher.
 - Snapshot HEAD, staged and unstaged diff, and untracked input hashes before and after. Hash scoped files outside Git too. Investigate changes without resetting anything.
-- Start the runner in one background Bash call and collect its completion notification. All seats start together. Codex has a 60-minute cap. Read finished answers while others run. For a stalled Claude or Neon seat, report its logged PID and ask whether to stop just that process. Keep completed answers. Exit 1 can mean a partial result. Check `seats.json` and redacted per-seat errors.
+- Start the runner in one background Bash call and collect its completion notification. All seats start together. Codex has a 60-minute cap. Read finished answers while others run. For a stalled Claude or Gemini seat, report its logged PID and ask whether to stop just that process. Keep completed answers. Exit 1 can mean a partial result. Check `seats.json` and redacted per-seat errors.
 - Claude has file-read tools only. Codex uses its read-only sandbox. Antigravity allows file reads and denies commands, writes, network and MCP through session settings. The brief limits review scope. No claims of enforced path confinement.
 - If a seat is unavailable before launch, name it. After approval, pass `--only <seat,...>` with the chosen seats. Same flag for an approved retry in a fresh folder with the original brief.
 
 ## Check and report
 
-Read Claude and Neon answers from `<seat>.md`. Claude success requires exact first-party model evidence in the event stream. For Codex, read `<seat>/last.md` and `result.json`. Use observed model, effort and usage from the runner when present. Neon launch slug proves the request. Model identity is self-reported or unverified. Exclude contradictory model IDs, errors, refusals and empty or incomplete answers from comparison. Report all seven outcomes. Fewer than two substantive answers means no comparison.
+Read Claude and Gemini answers from `<seat>.md`. Claude success requires exact first-party model evidence in the event stream. For Codex, read `<seat>/last.md` and `result.json`. Use observed model, effort and usage from the runner when present. Gemini launch slug proves the request. Model identity is self-reported or unverified. Exclude contradictory model IDs, errors, refusals and empty or incomplete answers from comparison. Report all seven outcomes. Fewer than two substantive answers means no comparison.
 
 Verify every claim the recommendation depends on against primary evidence. Group claims by agreement, disagreement or a single source. Silence gives no vote. A repeated assumption still needs proof. Resolve factual splits by checking the evidence, predictions by naming a test, and preferences by naming the tradeoff. Keep unchecked claims open. Flag if every substantive answer came from one vendor.
 
