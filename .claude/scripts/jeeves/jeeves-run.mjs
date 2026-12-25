@@ -11,8 +11,8 @@ const seats = {
   fable: {vendor: 'claude', model: 'claude-fable-5-2', effort: 'high'},
   opus: {vendor: 'claude', model: 'claude-opus-5-6', effort: 'medium'},
   ...Object.fromEntries(['sol', 'sol-prev', 'astra'].map(role => [role, {...roles[role], vendor: 'codex'}])),
+  'helium-xhigh': {vendor: 'agy', model: 'gemini-helium-xhigh', effort: 'xhigh'},
   'neon-high': {vendor: 'agy', model: 'gemini-4-neon-high', effort: 'high'},
-  'neon-xhigh': {vendor: 'agy', model: 'gemini-4-neon-xhigh', effort: 'xhigh'},
 };
 const readTools = 'Read,Glob,Grep';
 const claudeFlags = [
