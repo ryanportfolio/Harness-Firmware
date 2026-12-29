@@ -13,6 +13,10 @@ condensed.
 
 ### Added
 
+- `happy-loop` for Claude and Codex. It improves one piece of work (art, code,
+  writing, design or a plan) round after round. A new critic who has not seen
+  the earlier rounds judges each one. It stops when two critics in a row are
+  happy, or when two rounds bring no real gain.
 - Use `$conductor` in Codex or `/conductor` in Claude Code to lead an
   unattended build. The lead records delegated decisions, coordinates
   parallel work and checks for stalled tasks every 15 minutes by default.
