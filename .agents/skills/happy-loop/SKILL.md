@@ -11,7 +11,7 @@ The request names what to improve, plus any bar or limits. Run by yourself betwe
 
 ## Before round 1
 
-- Check that the session exposes agent tools. Every critic, including one comparing directions, starts with `fork_turns: "none"` and is read-only. If not, say so and stop: a self-review never counts as the critic.
+- Check that the session exposes agent tools. If not, say so and stop: a self-review never counts as the critic. Every critic, including one comparing directions, starts with `fork_turns: "none"` and is read-only.
 - Save the starting state, so every round has a before.
 - Set the bar: the best real examples you can find of the same kind of thing. The critic compares against them.
 - If the direction is open, make three clearly different ones, have a critic compare them, build the strongest, keep the others to show the user.
