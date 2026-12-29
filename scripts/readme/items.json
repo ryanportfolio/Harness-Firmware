@@ -145,6 +145,11 @@
       "group": "specialist"
     },
     {
+      "name": "happy-loop",
+      "label": "Happy loop",
+      "group": "specialist"
+    },
+    {
       "name": "wow-loop",
       "label": "Wow loop",
       "group": "specialist"
