@@ -11,6 +11,7 @@ Boil the ocean. Make the thing, show it to someone who has never seen it, fix wh
 
 ## Before round 1
 
+- Check that you can start a fresh subagent. If not, say so and stop: a self-review never counts as the critic.
 - Save the starting state, so every round has a before.
 - Set the bar: the best real examples you can find of the same kind of thing. The critic compares against them.
 - If the direction is open, make three clearly different ones, have a critic compare them, build the strongest, keep the others to show the user.
@@ -19,7 +20,7 @@ Boil the ocean. Make the thing, show it to someone who has never seen it, fix wh
 
 1. **Improve.** Go for the biggest gain, not the easiest edit.
 2. **Capture the real thing** the way its audience meets it: running, rendered, read start to finish, in every state. If a critic says "can't tell", capture that next round.
-3. **Look yourself first.** Fix what you can already see is wrong.
+3. **Look yourself first.** Fix what you can already see is wrong, then capture again: the critic always sees the current version, including fixes made since the last critic.
 4. **Ask a new critic.** A fresh subagent every round. Give it the captures, the purpose, the fixed limits and the bar. Never tell it your opinion, what changed, the round number or what earlier critics said. Read-only.
 5. **Check each complaint, then fix it.** Confirm it is real and not a capture fault. Fix every significant one, and the minor ones that are cheap.
 
