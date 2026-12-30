@@ -13,6 +13,11 @@ condensed.
 
 ### Added
 
+- `connectSharedChrome()` (`scripts/lib/shared-browser.mjs`): on Windows, every
+  session on the machine uses one offscreen, muted test Chrome, each job in its
+  own window with its own cookies. Chrome closes 60 seconds after the last job
+  leaves. `ui-quality`, `user-walk` and the `product-walkthrough` checks use it.
+  Speed measurements and heavy 3D still launch their own browser.
 - `evolve` for Claude and Codex. It makes several versions of one thing, takes
   the best parts of each, builds new versions from those parts, then runs
   `happy-loop` until two new critics pass it in the same round. It works on
