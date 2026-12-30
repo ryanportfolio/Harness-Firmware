@@ -137,10 +137,14 @@ export async function connectSharedChrome({ purpose, playwright: near } = {}) {
 
 /* Drop-in for Playwright's `chromium` in scripts that already call chromium.launch(): the same call
    joins the shared Chrome. Launch options do not reach a browser that is already running, so work that
-   needs its own flags, a visible window or steady timing passes `shared: false` and gets its own. */
+   needs its own flags or steady timing passes `shared: false` and gets a separate browser, offscreen
+   and muted too; add `place: 'here'` for a window you want to see. */
 export const chromium = {
-  launch: ({ shared = true, ...options } = {}) =>
-    (shared ? connectSharedChrome() : loadChromium(findPlaywright().entry).launch(options)),
+  launch: async (launchOptions) => {
+    const { shared = true, ...options } = launchOptions ?? {};
+    if (shared) return connectSharedChrome();
+    return launchPlacedChrome({ place: 'offscreen', ...options, playwright: findPlaywright().entry });
+  },
 };
 
 /* ---------- host ---------- */
