@@ -17,7 +17,7 @@
    iframes.
 
    Headed Chrome only (headless renders through the CPU and hides GPU-only
-   bugs), offscreen and muted, through the repo's launchPlacedChrome() when it
+   bugs), offscreen and muted, through the shared Chrome or the repo's launchPlacedChrome() when it
    exists.
 
    Needs axe-core and playwright-core (or playwright). Install them for the run

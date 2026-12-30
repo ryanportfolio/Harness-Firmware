@@ -135,6 +135,14 @@ export async function connectSharedChrome({ purpose, playwright: near } = {}) {
   return launchPlacedChrome({ place: 'offscreen', purpose, playwright: playwright.entry });
 }
 
+/* Drop-in for Playwright's `chromium` in scripts that already call chromium.launch(): the same call
+   joins the shared Chrome. Launch options do not reach a browser that is already running, so work that
+   needs its own flags, a visible window or steady timing passes `shared: false` and gets its own. */
+export const chromium = {
+  launch: ({ shared = true, ...options } = {}) =>
+    (shared ? connectSharedChrome() : loadChromium(findPlaywright().entry).launch(options)),
+};
+
 /* ---------- host ---------- */
 
 async function host(entry, pipe) {
@@ -195,5 +203,8 @@ if (process.argv[1] && fileURLToPath(pathToFileURL(process.argv[1])) === SELF) {
     spawn(process.execPath, [SELF, '--host', entry, pipe], { cwd: os.homedir(), detached: true, stdio: 'ignore', windowsHide: true }).unref();
   } else if (mode === '--host') {
     await host(entry, pipe);
+  } else {
+    console.error(`shared-browser.mjs has no command "${mode ?? ''}". Import connectSharedChrome() from it; run speed tests directly, in their own browser.`);
+    process.exitCode = 2;
   }
 }
