@@ -17,15 +17,16 @@ The request names what to evolve, plus any limits. Nothing named → the thing t
 
 ## 1. Set up once
 
-- Check that the session exposes agent tools. If not, say so and stop: versions and judging in one context are not independent. Every version maker, judge and critic starts with `fork_turns: "none"`; judges and critics change nothing outside scratch.
+- Check that the session exposes agent tools. If not, say so and stop: versions and judging in one context are not independent. Every version maker, judge and critic starts with `fork_turns: "none"`.
 - Work in `.tmp/evolve/<slug>/`. Save any current one as `v0`, unchanged. It competes in every comparison.
 - Write `brief.md`: who it is for and why, the user's request word for word, the fixed limits, what it must do in order of worth, the three answers above, and what is easy to get wrong.
+- Judges and critics are read-only; a check that must write runs on its own copy.
 - Shared material (content, data, interfaces, references) goes in one place every version uses. Check it at its source now: a mistake there passes through every version unseen. Label anything made up.
 - A new instruction from the user goes into `brief.md` word for word and outranks every critic.
 
 ## 2. First versions
 
-Three fresh subagents at once, one version each, same brief. Give each a different core idea, not a different finish. Each writes only in its own folder (code that needs git: its own worktree, made as `$arena` says), meets its own real output and fixes it before returning.
+Three fresh subagents at once, one version each, same brief. Give each a different core idea, not a different finish. Each writes only in its own folder (code that needs git: its own worktree outside the repo folder, from the same commit, with the uncommitted files it needs copied in), meets its own real output and fixes it before returning. A worker that returns nothing is retried once; fewer than two versions to compare, `v0` included → stop and say so.
 
 ## 3. Take the best
 
@@ -40,16 +41,16 @@ Meet every version yourself too, then write `keep.md`: parts to keep, parts to c
 
 ## 4. New versions from the best
 
-Two or three fresh subagents build again from `brief.md` + `keep.md`. They use the kept parts that fit the limits, and differ in how those combine. A pile of every good part is a failure: each must hold together as one thing. Extra size needs a reason.
+Two or three fresh subagents build again from `brief.md` + `keep.md`, by step 2's rules; they may read the first versions. They use the kept parts that fit the limits, and differ in how those combine. A pile of every good part is a failure: each must hold together as one thing. Extra size needs a reason.
 
-Judge again (step 3, new judge, `v0` and the top-ranked first version included). The winner takes at most two ideas from the others. If an older one still ranks first, it wins.
+Judge again (step 3, new judge, `v0` and the top-ranked first version included). The top-ranked version that meets every fixed limit wins, even an older one. None does → fix the closest one first. Copy the winner to `final/` and work only there; it takes at most two ideas from the others. Remove extra worktrees after the report.
 
 ## 5. Happy loop
 
-Use `$happy-loop` on the winner and follow it. Its "make three different ones" start is already done. These replace its rules where they differ:
+Use `$happy-loop` on the winner and follow it. Its "make three different ones" start is already done, so round one opens with the critics. These replace its rules where they differ:
 
-- Start two critics per round, side by side: one at the normal bar, one at the raised bar ("the best a top team could ship for this user"). Both happy in the same round = pass. Round six is the only other stop.
-- The raised-bar critic (scratch writes OK) adds two tests: **Use it cold**, before it reads even the brief, and **Check it** in full, from the source.
+- Start two critics per round, side by side: one at `$happy-loop`'s bar, one at the raised bar ("the best a top team could ship for this user"). Both happy in the same round = pass. Round six is the only other stop.
+- The raised-bar critic adds two tests, on its own copy. **Use it cold** comes first: its first prompt holds only the thing and what to do with it, never the brief or the expected answer. After it reports, send the brief for the review and **Check it** in full, from the source.
 - Critics tend to ask for more. Fix by cutting, simplifying or replacing before adding. After each round, compare its size with the winner's; bigger needs a reason.
 - A fix that could cost the user money, data or a wrong decision gets its own check, one that fails when the fix is wrong.
 - No pass by round six → stop. Show the best version and what critics still dislike, and ask whether to go on.

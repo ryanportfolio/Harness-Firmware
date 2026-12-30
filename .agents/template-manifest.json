@@ -72,6 +72,7 @@
       "dare": ["fable-mode", "writing-plans"],
       "deep-plan": ["why"],
       "design-prototypes": ["codex-image-gen"],
+      "evolve": ["happy-loop"],
       "gauntlet": ["dare", "why", "arena", "merge", "addskill", "writing"],
       "long-horizon": ["fable-mode", "codex-fullreview", "codex-review", "opus-fullreview", "claude-review"],
       "long-horizon-lite": ["long-horizon", "fable-mode", "codex-review", "astra-review"],
