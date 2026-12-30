@@ -88,16 +88,16 @@ function lease(pipe, timeout) {
   });
 }
 
-async function share({ entry, version }) {
+async function share({ entry, version }, timeout = START_TIMEOUT_MS) {
   const pipe = pipeName(version);
-  const deadline = Date.now() + START_TIMEOUT_MS;
+  const deadline = Date.now() + timeout;
   let startedAt = 0;
   let failures = 0;
   while (Date.now() < deadline) {
     const got = await lease(pipe, deadline - Date.now());
     if (got?.ws) {
       try {
-        const browser = await loadChromium(entry).connect(got.ws, { timeout: 10_000 });
+        const browser = await loadChromium(entry).connect(got.ws, { timeout: Math.min(10_000, Math.max(1, deadline - Date.now())) });
         browser.on('disconnected', () => got.socket.destroy());
         // the lease lasts as long as this process, but never keeps it running
         got.socket.unref();
@@ -122,17 +122,22 @@ async function share({ entry, version }) {
 }
 
 /* `playwright`: path of the Playwright package to use, when the calling script and the current folder
-   cannot find one. `purpose` labels the separate browser a caller gets when sharing is not possible. */
-export async function connectSharedChrome({ purpose, playwright: near } = {}) {
+   cannot find one. `purpose` labels the separate browser a caller gets when sharing is not possible.
+   `timeout` (ms) caps the wait for the shared Chrome, and then each attempt to start a separate one.
+   CHROME_PLACE=here asks for a window to watch, so it always gets a separate, visible browser. */
+export async function connectSharedChrome({ purpose, playwright: near, timeout } = {}) {
   const playwright = findPlaywright(near);
-  if (process.platform === 'win32') {
+  const visible = process.env.CHROME_PLACE === 'here';
+  if (process.platform === 'win32' && !visible) {
     try {
-      return await share(playwright);
+      return await share(playwright, timeout);
     } catch (err) {
       console.warn(`[shared-browser] opening a separate browser: ${err.message.split('\n')[0]}`);
     }
   }
-  return launchPlacedChrome({ place: 'offscreen', purpose, playwright: playwright.entry });
+  return launchPlacedChrome({
+    place: visible ? 'here' : 'offscreen', purpose, playwright: playwright.entry, ...(timeout ? { timeout } : {}),
+  });
 }
 
 /* Drop-in for Playwright's `chromium` in scripts that already call chromium.launch(): the same call
