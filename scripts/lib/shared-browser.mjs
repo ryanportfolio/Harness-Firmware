@@ -12,7 +12,7 @@
      await browser.close();
 
    Use launchPlacedChrome() (launch-chrome.mjs) instead for work that cannot share: performance or
-   frame-timing measurements, heavy 3D, other launch flags or a debugging port, a visible window,
+   frame-timing measurements, heavy 3D, video export, other launch flags or a debugging port, a visible window,
    a persistent profile or extension, crash and memory tests.
 
    How it works. The first caller starts a small background host (this file with --host). The host
@@ -23,8 +23,9 @@
    and the next caller starts a new one; pages open at that moment are lost for every client.
 
    Playwright only connects between equal major.minor versions, so that is part of the pipe name:
-   repos on different Playwright releases get different shared browsers. The window is always offscreen
-   and muted. Off Windows, or when sharing fails, the caller gets its own browser and a warning.
+   repos on different Playwright releases get different shared browsers. The shared window is always
+   offscreen and muted. The caller gets a separate browser off Windows, when CHROME_PLACE asks for a
+   visible window, or, with a warning, when sharing fails.
 
    Shared does not mean unlimited: contexts are isolated, the GPU, CPU and browser process are not. */
 import { spawn } from 'node:child_process';
@@ -116,18 +117,20 @@ async function share({ entry, version }, timeout = START_TIMEOUT_MS) {
       spawn(process.execPath, [SELF, '--start', entry, pipe], { cwd: os.homedir(), stdio: 'ignore', windowsHide: true })
         .on('error', () => {});
     }
-    await sleep(150);
+    await sleep(Math.min(150, Math.max(0, deadline - Date.now())));
   }
   throw new Error('the shared browser did not start in time');
 }
 
 /* `playwright`: path of the Playwright package to use, when the calling script and the current folder
    cannot find one. `purpose` labels the separate browser a caller gets when sharing is not possible.
-   `timeout` (ms) caps the wait for the shared Chrome, and then each attempt to start a separate one.
-   CHROME_PLACE=here asks for a window to watch, so it always gets a separate, visible browser. */
-export async function connectSharedChrome({ purpose, playwright: near, timeout } = {}) {
+   `timeout` (ms, above 0; anything else means the defaults) caps the wait for the shared Chrome, and
+   then each attempt to start a separate one. CHROME_PLACE=here or other-monitor asks for a window to
+   watch, so it always gets a separate, visible browser. */
+export async function connectSharedChrome({ purpose, playwright: near, timeout: limit } = {}) {
   const playwright = findPlaywright(near);
-  const visible = process.env.CHROME_PLACE === 'here';
+  const timeout = limit > 0 ? limit : undefined;
+  const visible = ['here', 'other-monitor'].includes(process.env.CHROME_PLACE);
   if (process.platform === 'win32' && !visible) {
     try {
       return await share(playwright, timeout);
@@ -136,7 +139,7 @@ export async function connectSharedChrome({ purpose, playwright: near, timeout }
     }
   }
   return launchPlacedChrome({
-    place: visible ? 'here' : 'offscreen', purpose, playwright: playwright.entry, ...(timeout ? { timeout } : {}),
+    place: visible ? process.env.CHROME_PLACE : 'offscreen', purpose, playwright: playwright.entry, ...(timeout ? { timeout } : {}),
   });
 }
 
