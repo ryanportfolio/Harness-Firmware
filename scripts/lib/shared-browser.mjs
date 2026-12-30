@@ -12,7 +12,7 @@
      await browser.close();
 
    Use launchPlacedChrome() (launch-chrome.mjs) instead for work that cannot share: performance or
-   frame-timing measurements, heavy 3D, other launch flags or a debugging port, a visible window,
+   frame-timing measurements, heavy 3D, video export, other launch flags or a debugging port, a visible window,
    a persistent profile or extension, crash and memory tests.
 
    How it works. The first caller starts a small background host (this file with --host). The host
@@ -23,8 +23,9 @@
    and the next caller starts a new one; pages open at that moment are lost for every client.
 
    Playwright only connects between equal major.minor versions, so that is part of the pipe name:
-   repos on different Playwright releases get different shared browsers. The window is always offscreen
-   and muted. Off Windows, or when sharing fails, the caller gets its own browser and a warning.
+   repos on different Playwright releases get different shared browsers. The shared window is always
+   offscreen and muted. The caller gets a separate browser off Windows, when CHROME_PLACE asks for a
+   visible window, or, with a warning, when sharing fails.
 
    Shared does not mean unlimited: contexts are isolated, the GPU, CPU and browser process are not. */
 import { spawn } from 'node:child_process';
@@ -88,16 +89,16 @@ function lease(pipe, timeout) {
   });
 }
 
-async function share({ entry, version }) {
+async function share({ entry, version }, timeout = START_TIMEOUT_MS) {
   const pipe = pipeName(version);
-  const deadline = Date.now() + START_TIMEOUT_MS;
+  const deadline = Date.now() + timeout;
   let startedAt = 0;
   let failures = 0;
   while (Date.now() < deadline) {
     const got = await lease(pipe, deadline - Date.now());
     if (got?.ws) {
       try {
-        const browser = await loadChromium(entry).connect(got.ws, { timeout: 10_000 });
+        const browser = await loadChromium(entry).connect(got.ws, { timeout: Math.min(10_000, Math.max(1, deadline - Date.now())) });
         browser.on('disconnected', () => got.socket.destroy());
         // the lease lasts as long as this process, but never keeps it running
         got.socket.unref();
@@ -116,23 +117,30 @@ async function share({ entry, version }) {
       spawn(process.execPath, [SELF, '--start', entry, pipe], { cwd: os.homedir(), stdio: 'ignore', windowsHide: true })
         .on('error', () => {});
     }
-    await sleep(150);
+    await sleep(Math.min(150, Math.max(0, deadline - Date.now())));
   }
   throw new Error('the shared browser did not start in time');
 }
 
 /* `playwright`: path of the Playwright package to use, when the calling script and the current folder
-   cannot find one. `purpose` labels the separate browser a caller gets when sharing is not possible. */
-export async function connectSharedChrome({ purpose, playwright: near } = {}) {
+   cannot find one. `purpose` labels the separate browser a caller gets when sharing is not possible.
+   `timeout` (ms, above 0; anything else means the defaults) caps the wait for the shared Chrome, and
+   then each attempt to start a separate one. CHROME_PLACE=here or other-monitor asks for a window to
+   watch, so it always gets a separate, visible browser. */
+export async function connectSharedChrome({ purpose, playwright: near, timeout: limit } = {}) {
   const playwright = findPlaywright(near);
-  if (process.platform === 'win32') {
+  const timeout = limit > 0 ? limit : undefined;
+  const visible = ['here', 'other-monitor'].includes(process.env.CHROME_PLACE);
+  if (process.platform === 'win32' && !visible) {
     try {
-      return await share(playwright);
+      return await share(playwright, timeout);
     } catch (err) {
       console.warn(`[shared-browser] opening a separate browser: ${err.message.split('\n')[0]}`);
     }
   }
-  return launchPlacedChrome({ place: 'offscreen', purpose, playwright: playwright.entry });
+  return launchPlacedChrome({
+    place: visible ? process.env.CHROME_PLACE : 'offscreen', purpose, playwright: playwright.entry, ...(timeout ? { timeout } : {}),
+  });
 }
 
 /* Drop-in for Playwright's `chromium` in scripts that already call chromium.launch(): the same call
