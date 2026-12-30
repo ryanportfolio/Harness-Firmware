@@ -47,7 +47,7 @@ LICENSE/NOTICE files in the skill folder.
 
 `addskill`, `adopt-repo`, `apply-firmware`, `astra-fullreview`, `astra-review`,
 `cache-loop`, `claude-review`, `climb-loop`, `codex-fullreview`, `codex-review`, `conductor`, `coordinate`, `dare`,
-`enhance-prompt`, `external-review`, `fable-mode`, `forge-repo-ui-skill`, `gauntlet`, `handoff-audit`, `happy-loop`,
+`enhance-prompt`, `evolve`, `external-review`, `fable-mode`, `forge-repo-ui-skill`, `gauntlet`, `handoff-audit`, `happy-loop`,
 `impartial-review`, `init-project`, `lab`, `merge`, `smart-compact`, `motion-design`, `optimize-context`, `perf-loop`,
 `product-walkthrough`, `recall`, `session-hub`, `showpiece`, `sync-starter`, `user-walk`, `why`,
 `wow-animation`, `wow-loop`.

@@ -150,6 +150,11 @@
       "group": "specialist"
     },
     {
+      "name": "evolve",
+      "label": "Evolve",
+      "group": "specialist"
+    },
+    {
       "name": "wow-loop",
       "label": "Wow loop",
       "group": "specialist"

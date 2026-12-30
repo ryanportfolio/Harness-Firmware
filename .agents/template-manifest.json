@@ -56,7 +56,7 @@
         "id": "specialist",
         "label": "Specialist tools",
         "description": "Focused modes for design, writing, critique, and delivery",
-        "skills": ["fable-mode", "happy-loop", "wow-loop", "showpiece", "design-prototypes", "redesign-concepts", "conversion-ux", "ui-quality", "user-walk", "motion-design", "wow-animation", "product-walkthrough", "codex-image-gen", "arena", "jeeves", "lab", "why", "enhance-prompt", "handoff-audit", "writing", "forge-repo-ui-skill", "caveman", "bro", "session-hub", "coordinate", "cache-loop", "seo-loop"]
+        "skills": ["fable-mode", "happy-loop", "evolve", "wow-loop", "showpiece", "design-prototypes", "redesign-concepts", "conversion-ux", "ui-quality", "user-walk", "motion-design", "wow-animation", "product-walkthrough", "codex-image-gen", "arena", "jeeves", "lab", "why", "enhance-prompt", "handoff-audit", "writing", "forge-repo-ui-skill", "caveman", "bro", "session-hub", "coordinate", "cache-loop", "seo-loop"]
       }
     ],
     "required": ["external-review", "init-project"],
@@ -72,6 +72,7 @@
       "dare": ["fable-mode", "writing-plans"],
       "deep-plan": ["why"],
       "design-prototypes": ["codex-image-gen"],
+      "evolve": ["happy-loop"],
       "gauntlet": ["dare", "why", "arena", "merge", "addskill", "writing"],
       "long-horizon": ["fable-mode", "codex-fullreview", "codex-review", "opus-fullreview", "claude-review"],
       "long-horizon-lite": ["long-horizon", "fable-mode", "codex-review", "astra-review"],
