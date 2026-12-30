@@ -52,10 +52,11 @@ async function loadChromium() {
 // One Chrome shared with other sessions, when the project or this machine has the helper.
 async function connectShared() {
   if (process.env.CHROME_PLACE === "here") return null; // a visible window needs its own browser
+  const from = process.env.WALKTHROUGH_PW_FROM && path.join(path.resolve(process.env.WALKTHROUGH_PW_FROM), "package.json");
   const files = [path.join(process.cwd(), "scripts/lib/shared-browser.mjs"), path.join(os.homedir(), ".claude/scripts/shared-browser/shared-browser.mjs")];
   for (const file of files) {
     if (!fs.existsSync(file)) continue;
-    try { return await (await import(pathToFileURL(file).href)).connectSharedChrome({ purpose: "walkthrough check" }); }
+    try { return await (await import(pathToFileURL(file).href)).connectSharedChrome({ purpose: "walkthrough check", playwright: from }); }
     catch (err) { console.warn(`shared browser unavailable (${err.message}); launching a separate one`); }
   }
   return null;

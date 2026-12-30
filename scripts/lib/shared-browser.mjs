@@ -22,8 +22,8 @@
    closes Chrome and exits 60 seconds after the last client leaves. If Chrome dies, the host exits
    and the next caller starts a new one; pages open at that moment are lost for every client.
 
-   Playwright only connects between equal versions, so the version is part of the pipe name: repos
-   on different Playwright versions get different shared browsers. The window is always offscreen
+   Playwright only connects between equal major.minor versions, so that is part of the pipe name:
+   repos on different Playwright releases get different shared browsers. The window is always offscreen
    and muted. Off Windows, or when sharing fails, the caller gets its own browser and a warning.
 
    Shared does not mean unlimited: contexts are isolated, the GPU, CPU and browser process are not. */
@@ -60,21 +60,24 @@ const loadChromium = (entry) => createRequire(entry)(entry).chromium;
 
 function pipeName(version) {
   const user = createHash('sha256').update(os.homedir().toLowerCase()).digest('hex').slice(0, 12);
-  return `\\\\.\\pipe\\harness-shared-browser-${user}-${version}`;
+  // patch releases can talk to each other; prereleases keep their full version
+  const compatible = version.includes('-') ? version : version.split('.').slice(0, 2).join('.');
+  return `\\\\.\\pipe\\harness-shared-browser-${user}-${compatible}`;
 }
 
 /* ---------- client ---------- */
 
-// one attempt: the open lease and the browser's address, or null when no host answers
+// one attempt: the open lease and the browser's address, 'absent' when there is no host, or null when
+// the host is shutting down and will be gone in a moment
 function lease(pipe, timeout) {
   return new Promise((resolve, reject) => {
     const socket = net.connect(pipe);
     let text = '';
     const timer = setTimeout(() => { socket.destroy(); reject(new Error('the shared browser host did not answer')); }, timeout);
-    const gone = () => { clearTimeout(timer); resolve(null); };
+    const gone = (err) => { clearTimeout(timer); resolve(err?.code === 'ENOENT' ? 'absent' : null); };
     socket.setEncoding('utf8');
     socket.on('error', gone);
-    socket.on('close', gone);
+    socket.on('close', () => gone());
     socket.on('data', (chunk) => {
       text += chunk;
       if (!text.includes('\n')) return;
@@ -89,9 +92,10 @@ async function share({ entry, version }) {
   const pipe = pipeName(version);
   const deadline = Date.now() + START_TIMEOUT_MS;
   let startedAt = 0;
+  let failures = 0;
   while (Date.now() < deadline) {
     const got = await lease(pipe, deadline - Date.now());
-    if (got) {
+    if (got?.ws) {
       try {
         const browser = await loadChromium(entry).connect(got.ws, { timeout: 10_000 });
         browser.on('disconnected', () => got.socket.destroy());
@@ -99,11 +103,13 @@ async function share({ entry, version }) {
         got.socket.unref();
         return browser;
       } catch (err) {
+        // Chrome may have died between the host's answer and this connection: try its replacement
         got.socket.destroy();
-        throw err;
+        failures += 1;
+        if (failures === 3) throw err;
       }
     }
-    if (Date.now() - startedAt > 5_000) {
+    if (got === 'absent' && Date.now() - startedAt > 5_000) {
       startedAt = Date.now();
       // --start exits at once, so the host has no live parent: closing the calling script's
       // process tree never takes the browser away from other sessions
@@ -142,14 +148,15 @@ async function host(entry, pipe) {
   const stop = async () => {
     if (stopping) return;
     stopping = true;
-    pipeServer.close();
     for (const c of clients) c.destroy();
-    await server?.close().catch(() => {});
+    // the pipe stays taken until Chrome is gone, so a replacement never runs beside it
+    await Promise.race([server?.close().catch(() => {}), sleep(15_000)]);
     process.exit(0);
   };
   const armIdle = () => {
     clearTimeout(idle);
-    if (!clients.size) idle = setTimeout(stop, IDLE_MS);
+    // never while Chrome is still starting: stop() could not close it yet
+    if (!clients.size && server) idle = setTimeout(stop, IDLE_MS);
   };
 
   const pipeServer = net.createServer((socket) => {

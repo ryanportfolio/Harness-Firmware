@@ -25,7 +25,7 @@ Finds where first-time user wastes steps reaching each feature. Main session map
 2. **Preconditions + known-path replay.** [preconditions.md](references/preconditions.md). Main session replays each known path through driver → measured known steps, blocked origins, seconds per action → estimate. Broken known path → fix map or it is a finding.
 3. **Walk.** [walk-brief.md](references/walk-brief.md). One fresh walker per goal, max 4 at once, each own driver folder. One progress line per finished walker: `walked 3/9: export results: found, 7 actions (known 3)`.
 4. **Report.** [report.md](references/report.md) → `report.md` in run folder. Chat: top findings, each with next skill, + path to report.
-5. **Cleanup.** `stop` every driver (also after failures), `summary` on run folder, delete `auth.json`, confirm no walk Chrome left (`$servers` where installed).
+5. **Cleanup.** `stop` every driver (also after failures), `summary` on run folder, delete `auth.json`, confirm no walk driver left (`$servers` where installed); shared Chrome closes itself.
 
 ## Driver
 

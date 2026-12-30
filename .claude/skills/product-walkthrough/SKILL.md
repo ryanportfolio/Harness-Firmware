@@ -72,7 +72,7 @@ Ask only what you cannot find out. Defaults in brackets.
 - CSS transitions from product classes (`transition-colors`, `transition-all`) make scrubbing non-deterministic; the determinism check finds them.
 - A panel shown beside a view when the real app replaces the view. Compare layouts with reference captures, not just components.
 - Caption text inheriting a dark body colour on a transparent embed. Set each theme's `ink` in `tour.config.js`.
-- Two agents on one browser deadlock or steal each other's pages.
+- Two agents on one MCP browser deadlock or steal each other's pages.
 - Contact sheets miss mid-transition collisions; spot-check transition midpoints.
 - Stated tour length estimated instead of computed from chapter durations plus gaps.
 - A scene id that differs from its file name: chapter order silently falls back to `order`. The player logs an error and ship-check fails.

@@ -470,7 +470,7 @@ function analyze(snap, { oldHours = 12 } = {}) {
 
 /* Servers and automation browsers (the rows `wrapup` reads), without probes. */
 export function scan({ oldHours = 12 } = {}) {
-  return analyze(snapshot(), { oldHours }).units.filter((u) => u.kind === 'server' || u.browsers || u.recorded)
+  return analyze(snapshot(), { oldHours }).units.filter((u) => !isSharedBrowser(u.cmd) && (u.kind === 'server' || u.browsers || u.recorded))
     .sort((a, b) => (a.ports[0] || 1e9) - (b.ports[0] || 1e9));
 }
 
@@ -677,8 +677,8 @@ async function main(argv) {
     const exact = new Set();
     for (const w of wanted) {
       const pick = w === 'safe' ? t.units.filter((u) => u.verdict === 'safe')
-        : w === 'stale' ? t.units.filter((u) => u.flags.includes('gone') && !u.flags.includes('unknown'))
-        : w === 'old' ? t.units.filter((u) => (u.recorded || u.kind === 'browser') && (u.flags.includes('old') || u.flags.includes('gone')))
+        : w === 'stale' ? t.units.filter((u) => !isSharedBrowser(u.cmd) && u.flags.includes('gone') && !u.flags.includes('unknown'))
+        : w === 'old' ? t.units.filter((u) => !isSharedBrowser(u.cmd) && (u.recorded || u.kind === 'browser') && (u.flags.includes('old') || u.flags.includes('gone')))
         : /^pid:\d+$/.test(w) ? (() => {
           const pid = +w.slice(4);
           const unit = t.units.find((u) => u.pid === pid);
