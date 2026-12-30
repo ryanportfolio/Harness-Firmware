@@ -13,6 +13,10 @@ condensed.
 
 ### Added
 
+- `evolve` for Claude and Codex. It makes several versions of one thing, takes
+  the best parts of each, builds new versions from those parts, then runs
+  `happy-loop` until two new critics pass it in the same round. It works on
+  any kind of work, and stops to ask after six rounds without a pass.
 - `happy-loop` for Claude and Codex. It improves one piece of work (art, code,
   writing, design or a plan) round after round. A new critic who has not seen
   the earlier rounds judges each one. It stops when two critics in a row are
