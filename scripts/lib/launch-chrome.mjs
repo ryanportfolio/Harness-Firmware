@@ -1,5 +1,8 @@
 /* Headed Chrome launcher that keeps the window out of the operator's way.
 
+   This starts a separate browser. Ordinary checks share one: connectSharedChrome() in
+   shared-browser.mjs. Launch here only for work that cannot share (listed there).
+
    Visual verification runs headed on the real GPU: headless Chromium renders
    WebGL through SwiftShader on the CPU, which is slow and burns the machine the
    session is running on. The cost of headed is that the window lands on top of
@@ -57,8 +60,8 @@ const DISABLE_FEATURES = '--disable-features=';
 // Playwright does not export its disabled-feature list, so read it from the installed bundle.
 // Without it, the merged switch would turn Playwright's entries (request interception fixes,
 // HttpsUpgrades, PaintHolding, ...) back on.
-function playwrightBundle() {
-  const req = createRequire(import.meta.url);
+function playwrightBundle(base = import.meta.url) {
+  const req = createRequire(base);
   const errors = [];
   // same order as loadChromium(): the playwright-core that playwright itself runs comes first
   for (const from of [() => createRequire(req.resolve('playwright')), () => req]) {
@@ -72,11 +75,11 @@ function playwrightBundle() {
 }
 
 let playwrightDisabled;
-function playwrightDisabledFeatures() {
+function playwrightDisabledFeatures(base) {
   if (playwrightDisabled) return playwrightDisabled;
   try {
     // the list's closing bracket sits on its own line; a ] inside a comment or entry does not end it
-    const list = readFileSync(playwrightBundle(), 'utf8').match(/disabledFeatures = \[([\s\S]*?)\n\s*\]/)?.[1];
+    const list = readFileSync(playwrightBundle(base), 'utf8').match(/disabledFeatures = \[([\s\S]*?)\n\s*\]/)?.[1];
     const names = list ? [...list.replace(/\/\/.*$/gm, '').matchAll(/"([^"]+)"/g)].map((m) => m[1]) : [];
     if (!names.length) throw new Error('list not found in playwright-core/lib/coreBundle.js');
     playwrightDisabled = names;
@@ -87,10 +90,20 @@ function playwrightDisabledFeatures() {
   return playwrightDisabled;
 }
 
-function mergeDisableFeatures(args) {
+function mergeDisableFeatures(args, base) {
   const own = args.filter((a) => a.startsWith(DISABLE_FEATURES)).flatMap((a) => a.slice(DISABLE_FEATURES.length).split(','));
-  const names = new Set([...playwrightDisabledFeatures(), ...DISABLED_FEATURES, ...own].filter(Boolean));
+  const names = new Set([...playwrightDisabledFeatures(base), ...DISABLED_FEATURES, ...own].filter(Boolean));
   return [...args.filter((a) => !a.startsWith(DISABLE_FEATURES)), DISABLE_FEATURES + [...names].join(',')];
+}
+
+/* Switches for the offscreen, muted Chrome that shared-browser.mjs hosts. `base` is the
+   playwright-core entry it runs, which may belong to another project. */
+export function offscreenArgs(base) {
+  return mergeDisableFeatures([
+    ...BACKGROUNDING_ARGS,
+    `--window-position=${OFFSCREEN.x},${OFFSCREEN.y}`,
+    `--window-size=${OFFSCREEN.width},${OFFSCREEN.height}`,
+  ], base);
 }
 
 async function loadChromium() {
@@ -126,10 +139,11 @@ function plan(mode) {
 }
 
 /* Launch headed Chrome, placed. Returns what chromium.launch() returns.
-   Extra opts: place ('other-monitor' | 'offscreen' | 'here'), args (appended; any
+   Extra opts: playwright (path of the playwright-core entry to use when it is not installed next to
+   this file), place ('other-monitor' | 'offscreen' | 'here'), args (appended; any
    --disable-features in them joins the one merged switch), purpose (label recorded by the servers skill). */
-export async function launchPlacedChrome({ place, args = [], purpose, ...opts } = {}) {
-  const chromium = await loadChromium();
+export async function launchPlacedChrome({ place, args = [], purpose, playwright, ...opts } = {}) {
+  const chromium = playwright ? createRequire(playwright)(playwright).chromium : await loadChromium();
   const mode = place || process.env.CHROME_PLACE || 'other-monitor';
   const spot = plan(mode);
   // Chrome ignores unknown switches; this one lets the servers skill find the process, since
@@ -141,7 +155,7 @@ export async function launchPlacedChrome({ place, args = [], purpose, ...opts } 
     ...BACKGROUNDING_ARGS,
     ...(spot ? [`--window-position=${spot.x},${spot.y}`, `--window-size=${spot.width},${spot.height}`] : []),
     ...args,
-  ]);
+  ], playwright);
 
   let browser;
   try {

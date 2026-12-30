@@ -22,7 +22,7 @@ Each brief standalone:
 
 - repo root pasted verbatim from `git rev-parse --show-toplevel`, packet path, base + head SHA; "read `diff.patch`; run no git command";
 - assigned files + area to cover; other 2 areas named, running in parallel, so it stays in its own;
-- browser work (if any): own headed Chrome per reviewer (repo's `launchPlacedChrome()` or `--window-position=-2400,-2400`), `--mute-audio`; never share one browser;
+- browser work (if any): own `browser.newContext()` per reviewer in shared Chrome via `connectSharedChrome()` (repo `scripts/lib/shared-browser.mjs`, else `~/.claude/scripts/shared-browser/`); own headed Chrome only for frame timing, heavy 3D or special launch flags, with `--window-position=-2400,-2400 --mute-audio`;
 - bug classes in priority order: false success (reports pass/clean/done when it isn't), then wrong results on common real inputs, then crashes;
 - PR's goal in 1-2 sentences + scope rule: finding only on another path, a rare input, a small perf cost, or extra compatibility = NITPICK unless it breaks the goal (security, auth, data loss keep impact severity); code, tests, guards or options the goal doesn't need = NITPICK finding, fix = smaller version;
 - what earlier rounds already fixed, so it hunts new bugs;
