@@ -1,6 +1,6 @@
 ---
 name: perf-loop
-description: "Measured optimization rounds with independent review: FPS, loading, latency, throughput, resources; no named target → triage every dimension first. Use: /perf-loop, broad perf requests, slow site, PageSpeed/Lighthouse score, Core Web Vitals, 'did that optimization help', before shipping bundling/preload/lazy-load/font/image changes. Skip isolated fixes with nothing to measure."
+description: "Measured optimization rounds with independent review: FPS, loading, latency, throughput, resources; no named target → triage every dimension first. Use: /perf-loop, 'hill climb perf', 'boil the ocean on perf', broad perf requests, slow site, PageSpeed/Lighthouse score, Core Web Vitals, 'did that optimization help', before shipping bundling/preload/lazy-load/font/image changes. Skip isolated fixes with nothing to measure."
 ---
 
 # Performance loop
@@ -21,7 +21,7 @@ Load only relevant guidance:
 - [Loading and delivery](references/loading.md): startup, page loads, assets, bundles, network requests, readiness.
 - [Page-load rig](references/page-load-rig.md): bundled Chrome scripts that probe a URL, serve a build and A/B two builds; read it for every web page-load measurement.
 - [Services and resources](references/services.md): APIs, DBs, throughput, memory, CPU, disk, sustained workloads.
-- [Chromium](references/chromium.md): Chrome/Edge traces, DevTools insights, CDP counters, CPU + network throttling, CPU profiles via Playwright; no DevTools MCP needed.
+- [Chromium](references/chromium.md): Chrome/Edge traces, DevTools insights, CDP counters, CPU + network throttling, CPU profiles via Playwright or direct Node CDP; no DevTools MCP needed.
 - [Firefox](references/firefox.md): Firefox-specific capture, graphics diagnosis and memory tools when Firefox is a target or behaves differently from another browser.
 
 Experiment evidence + before/after presentation → packaged [evidence report](references/evidence-report.md); measurement + review gates below still apply.
@@ -58,7 +58,7 @@ Per-run scratch (browser profiles, user-data dirs, temp builds, raw dumps) → d
 
 Before editing, define: primary outcome metric, practical success threshold, protected scenarios, regression tolerances. Existing budgets, else derive target from request + baseline; label inferred targets. No universal score targets or unsupported all-device promises.
 
-Profile actual slow scenario. Rank bottlenecks by measured contribution, user impact, confidence, fix cost. Suspected bottlenecks = hypotheses. Prefer end-to-end wins over proxy wins (smaller bundle w/ unchanged readiness; higher FPS w/ worse input latency).
+Profile actual slow scenario. Rank bottlenecks by measured contribution, user impact, confidence, fix cost. Attack the largest measured bottleneck first, not the easiest tweak. Suspected bottlenecks = hypotheses. Prefer end-to-end wins over proxy wins (smaller bundle w/ unchanged readiness; higher FPS w/ worse input latency).
 
 When expensive components overlap, isolate them before an architectural rewrite: reproduce each alone, together, and with startup staggered as relevant. Use the smallest reversible experiment that distinguishes competing explanations. Workers can relieve main-thread contention while still competing for graphics resources. Isolation runs are diagnostic: prefer existing controls; record temporary edits and restore the source before acceptance runs. A retained change needs its own candidate comparison. Audit-only requests use existing controls unless code edits are authorized.
 
@@ -96,7 +96,7 @@ Each reviewer → confirmed / refuted / unresolved findings w/ evidence paths + 
 
 ## Stop + report
 
-Default ≤5 implementation rounds; fewer when target reached or further gains not worth cost. Stop early: 2 consecutive rounds w/o retained meaningful gain, or progress needs missing capability / user-owned tradeoff. Respect tighter user time/cost budget.
+Default ≤5 implementation rounds; fewer when target reached or further gains not worth cost. When asked to hill-climb or boil the ocean on perf, lift the 5-round cap: re-profile after each kept win as the bottleneck moves, push past local tweaks into structural or critical-path fixes, and keep climbing until hitting the target, a measured platform/hardware floor, an agreed time/cost budget, or 2 consecutive rounds w/o retained meaningful gain. Stop early whenever progress needs missing capability or a user-owned tradeoff. Respect tighter user time/cost budget.
 
 Orchestrator checks final combined state w/ decisive benchmark + appropriate project verification. Recheck affected first-use, idle and navigation behavior; delayed work must not simply move a stall into the next action. Attribute gains vs original baseline and, where useful, per round. Independent wins ≠ guaranteed combined speedup.
 

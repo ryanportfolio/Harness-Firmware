@@ -1,16 +1,39 @@
 # Chromium traces and CDP
 
-Read this when Chrome, Edge or another Chromium browser is the target and you need a performance trace, DevTools insights, runtime counters, CPU or network throttling, or a CPU profile. Playwright talks to Chromium over the Chrome DevTools Protocol (CDP), the same channel the DevTools panel and chrome-devtools-mcp use, so none of this needs a DevTools MCP server. Use the shared rendering, loading and resource guidance for acceptance criteria; this reference supplies the Chromium measurement path.
+Read this when Chrome, Edge or another Chromium browser is the target and you need a performance trace, DevTools insights, runtime counters, CPU or network throttling, or a CPU profile. Drive Chromium over the Chrome DevTools Protocol (CDP) through Playwright or directly from Node 22+ native `WebSocket` (zero npm installs). Both use the same channel as the DevTools panel and chrome-devtools-mcp, so none of this needs a DevTools MCP server. Use the shared rendering, loading and resource guidance for acceptance criteria; this reference supplies the Chromium measurement path.
 
 ## Setup
 
-Launch through `launchPlacedChrome()` (`scripts/lib/launch-chrome.mjs`): headed Chrome on the real GPU, placed out of the operator's way, one browser per script. Measurements never use the shared Chrome (`connectSharedChrome()`): other jobs in it change the numbers. It needs `playwright` or `playwright-core`. DevTools insights also need `@paulirish/trace_engine`, the trace engine from the DevTools Performance panel published to npm.
+When `playwright` or `playwright-core` and `scripts/lib/launch-chrome.mjs` are installed, launch through `launchPlacedChrome()`: headed Chrome on the real GPU, placed out of the operator's way, one browser per script. Measurements never use the shared Chrome (`connectSharedChrome()`): other jobs in it change the numbers. DevTools insights also need `@paulirish/trace_engine`, the trace engine from the DevTools Performance panel published to npm.
 
-This workflow grants no permission to install tools. If a package is missing, ask; with approval, `npm i --no-save playwright-core @paulirish/trace_engine` keeps them out of `package.json`. In an unattended run without them, record insights as not measured and work from raw trace events or the CDP calls below.
+This workflow grants no permission to install tools. If a package is missing, ask; with approval, `npm i --no-save playwright-core @paulirish/trace_engine` keeps them out of `package.json`. Without `playwright-core` or `launch-chrome.mjs`, use the direct CDP path below. Without `@paulirish/trace_engine`, record insights as not measured and work from raw trace events or the CDP calls below.
 
 Playwright launches Chromium with a temporary profile and removes it on `browser.close()`. Close in a `finally` block so failed runs clean up too; a crashed or killed run leaves a `playwright_chromiumdev_profile-*` folder in Temp. A persistent `--user-data-dir` follows the per-run scratch rule in SKILL.md: delete it when the run ends.
 
 Preflight each method with one real capture and inspect its output before relying on it.
+
+## Direct CDP without Playwright (Node 22+)
+
+When `playwright-core` or `scripts/lib/launch-chrome.mjs` is absent, spawn headed Chrome directly on the real GPU with `--remote-debugging-port=0` and a fresh temp `--user-data-dir`. Read the assigned port from `<user-data-dir>/DevToolsActivePort`, fetch `http://127.0.0.1:<port>/json` for the page target's `webSocketDebuggerUrl`, and connect with built-in `new WebSocket(url)` (the same zero-dep pattern `scripts/probe.mjs` uses, but headed instead of `--headless=new --disable-gpu`). Node's built-in `WebSocket` sends no `Origin` header, so omit `--remote-allow-origins=*`; adding it opens the debug socket to cross-origin pages.
+
+**Windows off-screen occlusion trap:** launching headed Chrome directly with `--window-position=-2400,-2400` and no occlusion flags causes Windows DWM to mark the window occluded (`document.visibilityState === 'hidden'`), pausing `requestAnimationFrame` indefinitely with no error. Playwright avoids this through its own flags and `launch-chrome.mjs` adds backgrounding switches, which raw launches lack. Minimizing also throttles rAF to 1 Hz on Windows even with occlusion flags, so park off-screen and pass all four anti-occlusion switches:
+
+```js
+const HEADED_ARGS = [
+  '--window-position=-2400,-2400', '--window-size=1400,900', '--mute-audio',
+  '--no-first-run', '--no-default-browser-check', '--disable-extensions',
+  '--disable-background-timer-throttling',
+  '--disable-backgrounding-occluded-windows',
+  '--disable-renderer-backgrounding',
+  '--disable-features=CalculateNativeWinOcclusion,AutofillAiWalletPrivatePasses,AutofillAmbientAutofill',
+  '--remote-debugging-port=0', `--user-data-dir=${userDir}`, 'about:blank',
+];
+```
+
+- Chrome keeps only the last `--disable-features=` switch; merge any extra disabled features into that single comma-separated flag. The two `Autofill*` features stop Chrome 156+ from firing Windows Security event 4625 blank-password logon probes on fresh profiles.
+- Preflight off-screen runs by checking `document.visibilityState === 'visible'` and counting live rAF callbacks before trusting frame timings.
+- To capture a trace without Playwright's `startTracing()`, send `Tracing.start` with `{ transferMode: 'ReturnAsStream', traceConfig: { includedCategories: CATEGORIES } }`, call `Tracing.end`, and drain `Tracing.tracingComplete.stream` with `IO.read` then `IO.close`.
+- **Teardown:** Chrome spawns GPU and renderer child processes that keep running and hold file locks on `--user-data-dir` if you kill only the parent. In `finally`, close the WebSocket, kill the whole process tree (`taskkill /F /T /PID <pid>` on Windows; `process.kill(-pid, 'SIGKILL')` with `detached: true` on POSIX), then delete `userDir` with retries (`rmSync(userDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 })`). Never kill Chrome by name (`taskkill /IM`, `pkill`).
 
 ## Capture a trace
 

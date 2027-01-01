@@ -19,6 +19,7 @@
 //
 // Default n=10 is a floor, not a target. n=5 flipped the verdict twice in the
 // session this was distilled from.
+import { writeFileSync } from 'node:fs';
 import { prepareMachine, probe, summarize } from './probe.mjs';
 
 function arg(name, def) {
@@ -30,7 +31,7 @@ function arg(name, def) {
 
 const a = arg('a'); const b = arg('b');
 if (!a || !b || a === true || b === true) {
-  console.error('usage: node ab.mjs --a <urlA> --b <urlB> [--runs 10] [--profile mobile|desktop] [--labels before,after]');
+  console.error('usage: node ab.mjs --a <urlA> --b <urlB> [--runs 10] [--profile mobile|desktop] [--labels before,after] [--json out.json]');
   process.exit(1);
 }
 const runs = Number(arg('runs', 10));
@@ -41,6 +42,11 @@ if (!Number.isInteger(runs) || runs < 1) {
 const profile = String(arg('profile', 'mobile'));
 const settleMs = Number(arg('settle', 9000));
 const [labelA, labelB] = String(arg('labels', 'A,B')).split(',');
+const jsonOut = arg('json', false);
+if (jsonOut === true) {
+  console.error('--json needs a file name');
+  process.exit(1);
+}
 
 const METRICS = [
   ['fcpMs', 'FCP', 'lower'],
@@ -86,6 +92,7 @@ if (protoOf('a') !== protoOf('b')) {
 
 console.log('Timing (ms) - median on the first line, p25..p75 spread underneath');
 console.log('  ' + 'metric'.padEnd(10) + pad(labelA, 12) + pad(labelB, 12) + pad('delta', 9) + '   verdict');
+const summary = {};
 for (const [key, label] of METRICS) {
   const A = vals('a', key); const B = vals('b', key);
   if (!A.length || !B.length) continue;
@@ -95,6 +102,7 @@ for (const [key, label] of METRICS) {
   // ranges mean the medians differ by luck as easily as by cause.
   const overlap = sa.p25 <= sb.p75 && sb.p25 <= sa.p75;
   const verdict = overlap ? 'noise (IQRs overlap)' : (delta < 0 ? `${labelB} better` : `${labelB} worse`);
+  summary[key] = { label, a: sa, b: sb, delta, verdict };
   console.log('  ' + label.padEnd(10) + pad(sa.median, 12) + pad(sb.median, 12) + pad((delta > 0 ? '+' : '') + delta, 9) + '   ' + verdict);
   console.log('  ' + ''.padEnd(10) + pad(`${sa.p25}..${sa.p75}`, 12) + pad(`${sb.p25}..${sb.p75}`, 12));
 }
@@ -109,8 +117,10 @@ const rows = [
   ['unused JS KB', lastA.unusedJsTotalKb, lastB.unusedJsTotalKb],
   ['request waves', lastA.waves.length, lastB.waves.length],
 ];
+const deterministic = {};
 console.log('  ' + 'metric'.padEnd(16) + pad(labelA, 12) + pad(labelB, 12) + pad('delta', 9));
 for (const [label, x, y] of rows) {
+  deterministic[label] = { a: x, b: y, delta: y - x };
   console.log('  ' + label.padEnd(16) + pad(x, 12) + pad(y, 12) + pad((y - x > 0 ? '+' : '') + (y - x), 9));
 }
 
@@ -136,4 +146,18 @@ if (failedRuns('a') || failedRuns('b')) {
   console.log(`  runs with failed requests: ${labelA}=${failedRuns('a')} ${labelB}=${failedRuns('b')} of ${runs} - fix before trusting anything above.`);
   const seen = new Set([...results.a, ...results.b].flatMap((r) => r.failedRequests.map((f) => `${f.err}  ${f.url}`)));
   for (const f of [...seen].slice(0, 10)) console.log(`    ${f}`);
+}
+if (jsonOut) {
+  writeFileSync(String(jsonOut), JSON.stringify({
+    urls: { a: String(a), b: String(b) },
+    labels: { a: labelA, b: labelB },
+    profile, runs, settleMs,
+    protocols: { a: protoOf('a'), b: protoOf('b') },
+    summary,
+    deterministic,
+    lcpElements: { a: lcpEls('a'), b: lcpEls('b') },
+    failedRuns: { a: failedRuns('a'), b: failedRuns('b') },
+    runsData: results,
+  }, null, 2));
+  console.log(`\nJSON written to ${jsonOut}`);
 }

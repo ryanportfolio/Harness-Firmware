@@ -178,8 +178,10 @@ export async function probe({ url, profile = 'mobile', settleMs = 9000 } = {}) {
   const chrome = spawn(chromeBin, [
     '--headless=new', '--disable-gpu', ...(isLocal(url) ? ['--ignore-certificate-errors'] : []),
     '--hide-scrollbars', '--no-first-run', '--no-default-browser-check', '--disable-extensions', '--mute-audio',
+    // Stop Chrome 156+ from firing a blank-password Windows LogonUser probe (Event 4625) on every fresh profile.
+    '--disable-features=AutofillAiWalletPrivatePasses,AutofillAmbientAutofill',
     '--remote-debugging-port=0', `--user-data-dir=${userDir}`, 'about:blank',
-  ], { stdio: 'ignore', windowsHide: true });
+  ], { stdio: 'ignore', windowsHide: true, detached: process.platform !== 'win32' });
 
   let cdp;
   try {
