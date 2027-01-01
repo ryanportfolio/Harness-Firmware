@@ -5,7 +5,8 @@
 // A reference entry, memory file, or skill earns its keep when sessions read
 // or invoke it. This script scans the local Claude Code session transcripts
 // of the main checkout and its worktrees (~/.claude/projects/<munged-main>/
-// and <munged-main>--claude-worktrees-<name>/): top-level <session>.jsonl
+// and <munged-main>--claude-worktrees-<name>/, plus the folder of every
+// worktree git still lists, wherever it is): top-level <session>.jsonl
 // files plus the subagent files under <session>/subagents/. It reports, per
 // target, how often it was written versus read, plus pruning candidates:
 // never-read files, dated reference entries older than six months, and
@@ -85,6 +86,15 @@ function mainCheckout() {
   return path.basename(commonDir) === ".git" ? path.dirname(commonDir) : root;
 }
 
+// Worktrees kept outside the repo (T3 Code, hand-made ones) carry no such
+// marker, so they come from git's own list. Once one is removed and pruned,
+// its history is no longer counted: the folder name alone can't prove the repo.
+function listedWorktrees() {
+  const out = spawnSync("git", ["worktree", "list", "--porcelain"], { cwd: root, encoding: "utf8" });
+  if (out.status !== 0) return [];
+  return [...out.stdout.matchAll(/^worktree (.+?)\r?$/gm)].map((m) => munge(m[1]));
+}
+
 // The exact dir for the main checkout, plus its worktrees: worktrees under the
 // repo munge to "<repo>--claude-worktrees-<name>" and hold their own history.
 // A bare "-" prefix match would also catch sibling repos ("app-api" beside
@@ -93,9 +103,10 @@ function transcriptDirs() {
   if (projectDirOverride) return fs.existsSync(projectDirOverride) ? [projectDirOverride] : [];
   if (!fs.existsSync(projectsRoot)) return [];
   const prefix = munge(mainCheckout());
+  const listed = new Set(listedWorktrees());
   return fs
     .readdirSync(projectsRoot)
-    .filter((name) => name === prefix || name.startsWith(`${prefix}--claude-worktrees-`))
+    .filter((name) => name === prefix || listed.has(name) || name.startsWith(`${prefix}--claude-worktrees-`))
     .map((name) => path.join(projectsRoot, name));
 }
 
