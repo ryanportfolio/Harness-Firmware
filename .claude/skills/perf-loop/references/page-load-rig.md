@@ -47,10 +47,10 @@ Read these first:
    node <skill>/scripts/serve.mjs --dir dist --port 5302 --http2
    ```
 
-4. Compare. Ten runs per arm take several minutes, so run it in the background. Without `--http2`, use `http://` in both URLs.
+4. Compare. Ten runs per arm take several minutes, so run it in the background. Without `--http2`, use `http://` in both URLs. Add `--json out.json` to keep the raw per-run data as experiment evidence.
 
    ```bash
-   node <skill>/scripts/ab.mjs --a https://127.0.0.1:5301/ --b https://127.0.0.1:5302/ --runs 10 --labels before,after
+   node <skill>/scripts/ab.mjs --a https://127.0.0.1:5301/ --b https://127.0.0.1:5302/ --runs 10 --labels before,after --json ab.json
    ```
 
 5. Stop both servers. Delete the baseline with `git worktree remove ../perf-base`.
