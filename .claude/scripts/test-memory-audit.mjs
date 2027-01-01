@@ -90,6 +90,7 @@ test("dirs come from the main checkout, so a worktree run sees every worktree", 
   const home = path.join(base, "home");
   const main = path.join(base, "repo");
   const worktree = path.join(main, ".claude", "worktrees", "w1");
+  const outside = path.join(base, "tool", "worktrees", "repo", "t3-1");
   const env = childEnv(home, base);
   const git = (cwd, ...args) => {
     const run = spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", ...args], { cwd, env, encoding: "utf8" });
@@ -99,14 +100,18 @@ test("dirs come from the main checkout, so a worktree run sees every worktree", 
   git(main, "init", "-q");
   git(main, "commit", "-q", "--allow-empty", "--no-verify", "-m", "init");
   git(main, "worktree", "add", "-q", worktree);
+  git(main, "worktree", "add", "-q", outside);
 
   const projects = path.join(home, ".claude", "projects");
-  const expected = [munge(main), `${munge(main)}--claude-worktrees-w1`, `${munge(main)}--claude-worktrees-other`];
-  for (const name of [...expected, `${munge(main)}-api`]) fs.mkdirSync(path.join(projects, name), { recursive: true });
+  const expected = [munge(main), `${munge(main)}--claude-worktrees-w1`, `${munge(main)}--claude-worktrees-other`, munge(outside)];
+  // Same folder layout, but git does not list it: it may belong to another repo.
+  const unlisted = munge(path.join(path.dirname(outside), "t3-2"));
+  for (const name of [...expected, `${munge(main)}-api`, unlisted]) fs.mkdirSync(path.join(projects, name), { recursive: true });
   const names = (out) => out.dirs.map((d) => path.basename(d)).sort();
 
   assert.deepEqual(names(audit(worktree, [], env)), [...expected].sort());
   assert.deepEqual(names(audit(main, [], env)), [...expected].sort());
+  assert.deepEqual(names(audit(outside, [], env)), [...expected].sort());
 
   // Outside any repo the cwd is the key, as before.
   const plain = path.join(base, "plain");
