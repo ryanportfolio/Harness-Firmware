@@ -59,12 +59,14 @@ const METRICS = [
 const pad = (s, n) => String(s).padStart(n);
 const results = { a: [], b: [] };
 
+const warnings = [];
 console.log(`\n${labelA}: ${a}\n${labelB}: ${b}\nprofile ${profile}, ${runs} interleaved runs per arm\n`);
 if (runs < 6) {
   // At small n the quartiles collapse onto the few samples there are, so two
   // arms of the SAME build will show non-overlapping ranges and the verdict
   // column will confidently invent a winner. Verified: at n=2, two byte-identical
   // builds produced "after better, -588ms LCP".
+  warnings.push(`n=${runs} is too few for the overlap test (use --runs 10+); treat as a smoke test`);
   console.log(`!! n=${runs} is too few for the overlap test to mean anything. Quartiles collapse onto`);
   console.log('   individual samples and identical builds will read as a clear winner. Use --runs 10+');
   console.log('   for any result you intend to act on; treat this run as a smoke test.\n');
@@ -85,10 +87,27 @@ const vals = (arm, key) => results[arm]
 // Protocol mismatch between arms invalidates the comparison outright, and it is
 // invisible in the metric table, so it gets checked before anything is printed.
 const protoOf = (arm) => Object.keys(results[arm][0].protocols).filter((p) => p !== 'data').sort().join('+');
-if (protoOf('a') !== protoOf('b')) {
-  console.log(`!! TRANSPORT MISMATCH: ${labelA} served over ${protoOf('a')}, ${labelB} over ${protoOf('b')}.`);
+const protoA = protoOf('a');
+const protoB = protoOf('b');
+if (protoA !== protoB) {
+  warnings.push(`transport mismatch: ${labelA} served over ${protoA}, ${labelB} over ${protoB} (not comparable)`);
+  console.log(`!! TRANSPORT MISMATCH: ${labelA} served over ${protoA}, ${labelB} over ${protoB}.`);
   console.log('   These numbers are not comparable. Serve both arms the same way and re-run.\n');
 }
+
+const lcpEls = (arm) => [...new Set(results[arm].map((r) => r.metrics.lcpElement || '(none captured)'))].sort().join(' or ');
+const lcpElsA = lcpEls('a');
+const lcpElsB = lcpEls('b');
+const failedRuns = (arm) => results[arm].filter((r) => r.failedRequests.length).length;
+const failedA = failedRuns('a');
+const failedB = failedRuns('b');
+const invalidReason = protoA !== protoB
+  ? 'invalid (transport mismatch)'
+  : (failedA || failedB)
+    ? 'invalid (failed requests)'
+    : runs < 6
+      ? `inconclusive (n=${runs} < 6)`
+      : null;
 
 console.log('Timing (ms) - median on the first line, p25..p75 spread underneath');
 console.log('  ' + 'metric'.padEnd(10) + pad(labelA, 12) + pad(labelB, 12) + pad('delta', 9) + '   verdict');
@@ -101,7 +120,8 @@ for (const [key, label] of METRICS) {
   // An honest verdict needs the spreads to separate. Overlapping interquartile
   // ranges mean the medians differ by luck as easily as by cause.
   const overlap = sa.p25 <= sb.p75 && sb.p25 <= sa.p75;
-  const verdict = overlap ? 'noise (IQRs overlap)' : (delta < 0 ? `${labelB} better` : `${labelB} worse`);
+  const metricInvalid = invalidReason || (key === 'lcpMs' && lcpElsA !== lcpElsB ? 'invalid (different LCP elements)' : null);
+  const verdict = metricInvalid || (overlap ? 'noise (IQRs overlap)' : (delta < 0 ? `${labelB} better` : `${labelB} worse`));
   summary[key] = { label, a: sa, b: sb, delta, verdict };
   console.log('  ' + label.padEnd(10) + pad(sa.median, 12) + pad(sb.median, 12) + pad((delta > 0 ? '+' : '') + delta, 9) + '   ' + verdict);
   console.log('  ' + ''.padEnd(10) + pad(`${sa.p25}..${sa.p75}`, 12) + pad(`${sb.p25}..${sb.p75}`, 12));
@@ -129,21 +149,22 @@ const lcpB = summarize(vals('b', 'lcpMs'));
 const fcpA = summarize(vals('a', 'fcpMs'));
 const fcpB = summarize(vals('b', 'fcpMs'));
 console.log('\nRead this before calling it a win:');
-const lcpEls = (arm) => [...new Set(results[arm].map((r) => r.metrics.lcpElement || '(none captured)'))].sort().join(' or ');
-console.log(`  LCP element ${labelA}: ${lcpEls('a')}`);
-console.log(`  LCP element ${labelB}: ${lcpEls('b')}`);
-if (lcpEls('a') !== lcpEls('b')) {
+console.log(`  LCP element ${labelA}: ${lcpElsA}`);
+console.log(`  LCP element ${labelB}: ${lcpElsB}`);
+if (lcpElsA !== lcpElsB) {
+  warnings.push(`different LCP elements: ${labelA}=${lcpElsA}, ${labelB}=${lcpElsB} (arms are not measuring the same thing)`);
   console.log('  ^ different LCP elements: the arms are not measuring the same thing.');
 }
 const haveAll = [fcpA, fcpB, lcpA, lcpB].every((s) => typeof s.median === 'number');
 if (haveAll && fcpB.median > fcpA.median && lcpB.median < lcpA.median) {
+  warnings.push(`${labelB} trades FCP (+${fcpB.median - fcpA.median}ms) for LCP (${lcpB.median - lcpA.median}ms)`);
   console.log(`  ${labelB} trades FCP (+${fcpB.median - fcpA.median}ms) for LCP (${lcpB.median - lcpA.median}ms).`);
   console.log('  That is a real tradeoff, not a free win. Lighthouse weights LCP 25% and FCP 10%,');
   console.log('  but a slower first paint is felt, so decide deliberately rather than by score.');
 }
-const failedRuns = (arm) => results[arm].filter((r) => r.failedRequests.length).length;
-if (failedRuns('a') || failedRuns('b')) {
-  console.log(`  runs with failed requests: ${labelA}=${failedRuns('a')} ${labelB}=${failedRuns('b')} of ${runs} - fix before trusting anything above.`);
+if (failedA || failedB) {
+  warnings.push(`runs with failed requests: ${labelA}=${failedA}, ${labelB}=${failedB} of ${runs}`);
+  console.log(`  runs with failed requests: ${labelA}=${failedA} ${labelB}=${failedB} of ${runs} - fix before trusting anything above.`);
   const seen = new Set([...results.a, ...results.b].flatMap((r) => r.failedRequests.map((f) => `${f.err}  ${f.url}`)));
   for (const f of [...seen].slice(0, 10)) console.log(`    ${f}`);
 }
@@ -152,11 +173,13 @@ if (jsonOut) {
     urls: { a: String(a), b: String(b) },
     labels: { a: labelA, b: labelB },
     profile, runs, settleMs,
-    protocols: { a: protoOf('a'), b: protoOf('b') },
+    comparable: !invalidReason,
+    warnings,
+    protocols: { a: protoA, b: protoB },
     summary,
     deterministic,
-    lcpElements: { a: lcpEls('a'), b: lcpEls('b') },
-    failedRuns: { a: failedRuns('a'), b: failedRuns('b') },
+    lcpElements: { a: lcpElsA, b: lcpElsB },
+    failedRuns: { a: failedA, b: failedB },
     runsData: results,
   }, null, 2));
   console.log(`\nJSON written to ${jsonOut}`);
