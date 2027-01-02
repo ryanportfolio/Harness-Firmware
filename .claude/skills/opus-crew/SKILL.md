@@ -18,7 +18,7 @@ Read only enough to decide the split: a listing, a search, the entry point, the 
 3. Two or more independent → the lead keeps the one needing the most judgment or session context. Launch a helper for each of the others in one message, then start the lead's piece in the same turn.
 4. All dependent → look for a cut that frees work: research ahead of the build, or per-module edits once a shared interface lands. No such cut → work in sequence.
 
-Keep a piece with the lead when it takes about five tool calls or fewer on a known target, or when it edits files a running helper is editing. Judge size per piece, never per task.
+Keep a piece with the lead when it takes about five tool calls or fewer on a known target. A piece that edits files a running helper is editing waits until that helper finishes. Judge size per piece, never per task.
 
 ## Who does what
 
@@ -30,8 +30,9 @@ The lead always keeps the split, shared interfaces (land these first), integrati
 ## Launch
 
 - Pass `model: "opus"` on every helper. A skill that sets its own models for reviewers or seats keeps them.
-- Parallel writers get separate files or separate worktrees. Two helpers never edit the same file.
-- Helpers launch no helpers of their own, and never push, merge, deploy or publish.
+- Run helpers in the background where the Agent tool offers it (`run_in_background: true`), so the lead can work at the same time.
+- Parallel writers, the lead included, get separate files. Work that can't be split by file gets its own worktree, made by the lead outside the repo folder from a commit that holds the work it depends on. Never use `isolation: "worktree"`, which can miss that work.
+- Helpers launch no helpers of their own, and never commit, switch branches, push, merge, deploy or publish. Put this rule in every brief.
 - The brief is the helper's only context. Include:
   - goal, files with absolute paths, constraints, and what done looks like
   - what is already ruled out
