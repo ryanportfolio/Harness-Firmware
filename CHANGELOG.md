@@ -13,6 +13,10 @@ condensed.
 
 ### Added
 
+- `opus-crew` for Claude Code. Once you start it with `/opus-crew`, the main
+  session splits each task and runs the independent pieces at the same time on
+  Opus subagents. The main session puts the results together and makes the
+  final decisions. It stays on until you say "stop opus crew".
 - `connectSharedChrome()` (`scripts/lib/shared-browser.mjs`): on Windows, every
   session on the machine uses one offscreen, muted test Chrome, each job in its
   own window with its own cookies. Chrome closes 60 seconds after the last job

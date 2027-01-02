@@ -40,6 +40,7 @@
     "merge": "native",
     "motion-design": "native",
     "optimize-context": "native",
+    "opus-crew": "disabled",
     "opus-fullreview": "native",
     "perf-loop": "native",
     "product-walkthrough": "native",
