@@ -48,14 +48,14 @@ LICENSE/NOTICE files in the skill folder.
 `addskill`, `adopt-repo`, `apply-firmware`, `astra-fullreview`, `astra-review`,
 `cache-loop`, `claude-review`, `climb-loop`, `codex-fullreview`, `codex-review`, `conductor`, `coordinate`, `dare`,
 `enhance-prompt`, `evolve`, `external-review`, `fable-mode`, `forge-repo-ui-skill`, `gauntlet`, `handoff-audit`, `happy-loop`,
-`impartial-review`, `init-project`, `lab`, `merge`, `smart-compact`, `motion-design`, `optimize-context`, `perf-loop`,
+`impartial-review`, `init-project`, `lab`, `merge`, `smart-compact`, `motion-design`, `optimize-context`, `opus-crew`, `perf-loop`,
 `product-walkthrough`, `recall`, `session-hub`, `showpiece`, `sync-starter`, `user-walk`, `why`,
 `wow-animation`, `wow-loop`.
 
 Homegrown skills are MIT, same as the template (see its [`LICENSE`](https://github.com/ryanportfolio/Harness-Firmware/blob/main/LICENSE)).
 
 Runtime coverage follows `.agents/skill-modes.json` and the skill folders: `astra-fullreview`,
-`codex-fullreview`, `codex-image-gen`, `coordinate`, `gauntlet`, `long-horizon-lite` and `long-horizon-workflows` are Claude-only, `external-review`,
+`codex-fullreview`, `codex-image-gen`, `coordinate`, `gauntlet`, `long-horizon-lite`, `long-horizon-workflows` and `opus-crew` are Claude-only, `external-review`,
 `opus-fullreview` and `smart-compact` (a plugin, not a skill, in Claude Code) are Codex-only as skills, and every other active skill ships in both runtimes. `recall` and
 `why` share names with unrelated pstack skills; ours predate the pstack ports
 (initial release, 2026-07-04) and do different jobs.

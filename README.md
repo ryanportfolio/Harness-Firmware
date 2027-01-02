@@ -4,7 +4,7 @@
 <source media="(max-width: 500px) and (prefers-color-scheme: dark)" srcset="assets/readme/boot-narrow-dark.svg">
 <source media="(max-width: 500px)" srcset="assets/readme/boot-narrow-light.svg">
 <source media="(prefers-color-scheme: dark)" srcset="assets/readme/boot-dark.svg">
-<img alt="Harness Firmware boots with 59 skills, 7 project-memory files, and 2 runtime boundaries ready." src="assets/readme/boot-light.svg" width="100%">
+<img alt="Harness Firmware boots with 60 skills, 7 project-memory files, and 2 runtime boundaries ready." src="assets/readme/boot-light.svg" width="100%">
 </picture>
 
 A repository starter for **Claude Code and Codex**. Harness Firmware gives both agents versioned instructions, durable project memory, reusable skills, and workflows for testing and independent review.
@@ -72,19 +72,19 @@ The dotted branch is separate: after human review, `sync-starter` can move a gen
 <source media="(max-width: 500px) and (prefers-color-scheme: dark)" srcset="assets/readme/runtime-narrow-dark.svg">
 <source media="(max-width: 500px)" srcset="assets/readme/runtime-narrow-light.svg">
 <source media="(prefers-color-scheme: dark)" srcset="assets/readme/runtime-dark.svg">
-<img alt="59 Claude Code skills and 55 Codex skills share project memory. Codex has 55 native workflows." src="assets/readme/runtime-light.svg" width="100%">
+<img alt="60 Claude Code skills and 55 Codex skills share project memory. Codex has 55 native workflows." src="assets/readme/runtime-light.svg" width="100%">
 </picture>
 
-**59 Claude Code skills · 55 Codex skills · 55 native Codex workflows**
+**60 Claude Code skills · 55 Codex skills · 55 native Codex workflows**
 
 - **Claude Code:** reads `CLAUDE.md`, `.claude/skills/`, and hooks for canonical playbooks and Claude-specific startup behavior.
 - **Codex:** reads `AGENTS.md` and `.agents/skills/` for standalone Codex workflows with explicit capability and safety boundaries; every Claude skill has a maintained native Codex version or is disabled for Codex. [Skill ownership and personal copies](docs/codex-skills.md) explains how they are maintained.
 
 Both runtimes read the committed project topics under `.claude/reference/`. Shared workflows live under `.claude/skills/`; standalone Codex workflows live under `.agents/skills/`.
 
-## 59 workflows, loaded when called
+## 60 workflows, loaded when called
 
-**8 core · 21 discipline · 30 specialist**
+**8 core · 22 discipline · 30 specialist**
 
 Only names and routing descriptions sit in the repository's generated skill index. Full workflow bodies stay on demand. The diagram's byte figures are a repository source-file estimate, not total runtime context; [the guide documents the measurement](GUIDE.md#measure-the-always-loaded-layer).
 
@@ -95,13 +95,13 @@ Only names and routing descriptions sit in the repository's generated skill inde
 <source media="(max-width: 500px) and (prefers-color-scheme: dark)" srcset="assets/readme/skills-narrow-dark.svg">
 <source media="(max-width: 500px)" srcset="assets/readme/skills-narrow-light.svg">
 <source media="(prefers-color-scheme: dark)" srcset="assets/readme/skills-dark.svg">
-<img alt="A memory map of 59 on-demand workflows grouped into 8 core, 21 discipline, and 30 specialist skills." src="assets/readme/skills-light.svg" width="100%">
+<img alt="A memory map of 60 on-demand workflows grouped into 8 core, 22 discipline, and 30 specialist skills." src="assets/readme/skills-light.svg" width="100%">
 </picture>
 
 </details>
 
 <details>
-<summary><strong>Click to browse all 59 skills</strong></summary>
+<summary><strong>Click to browse all 60 skills</strong></summary>
 
 <!-- skill-list:start -->
 ### core workflows · 8
@@ -115,7 +115,7 @@ Only names and routing descriptions sit in the repository's generated skill inde
 - [`adopt-repo`](.claude/skills/adopt-repo/SKILL.md) · Mirror external repo privately under user's account + overlay firmware: clone, strip template-only files, privacy-sweep, init-project. Use: /adopt-repo <url>, 'pull this repo into our firmware'.
 - [`apply-firmware`](.claude/skills/apply-firmware/SKILL.md) · /apply-firmware, or bring current folder (plain folder, existing repo, old or partial firmware copy) up to full Harness Firmware in place. Mirror external repo → adopt-repo.
 
-### quality disciplines · 21
+### quality disciplines · 22
 
 - [`brainstorming`](.claude/skills/brainstorming/SKILL.md) · Brainstorm or design product, interface, workflow, architecture, or behavior change with unresolved goals or material tradeoffs. Skip routine or fully specified work.
 - [`deep-plan`](.claude/skills/deep-plan/SKILL.md) · /deep-plan: interview a loose idea in short decision rounds; stop for explicit go before anything is built.
@@ -129,6 +129,7 @@ Only names and routing descriptions sit in the repository's generated skill inde
 - [`long-horizon-lite`](.claude/skills/long-horizon-lite/SKILL.md) · long-horizon, lighter: fresh executor per step, parallel where safe, a branch + merge per round as baseline, Codex audits in groups (one Sol run per 3 merged rounds, one Astra run at the end of each major section). Use: /long-horizon-lite. Needs Codex, a Git repo, results a commit can hold; an audit before every next step → long-horizon. Prefer over long-horizon for small or medium work.
 - [`long-horizon-workflows`](.claude/skills/long-horizon-workflows/SKILL.md) · Long-horizon rounds via Workflow tool: 1 script per batch, fresh baseline, candidate executors, blind pick, independent judges each round, schema verdicts, run journal. Use: /long-horizon-workflows, big task in Workflow-audited rounds. Claude Code only.
 - [`conductor`](.claude/skills/conductor/SKILL.md) · Unattended builds across compactions with parallel workers and 15-minute recovery checks in T3. Use for 'keep building while I sleep' or /conductor.
+- [`opus-crew`](.claude/skills/opus-crew/SKILL.md) · Session-long parallel mode: split each task and run its independent pieces at the same time on Opus subagents, while the lead keeps integration and verdicts. Use: /opus-crew, 'use an Opus crew', 'parallelize this on Opus'. Starts only when the user asks.
 - [`babysit-ci`](.claude/skills/babysit-ci/SKILL.md) · Watch PR checks, fix failures. Use: /babysit-ci, 'watch CI', 'fix CI', 'get checks green', PR with failing or pending checks. Not a bare merge request.
 - [`codex-review`](.claude/skills/codex-review/SKILL.md) · Cross-vendor second opinion: Codex CLI review mode (newest Sol, high) through the shared codex-run runner over PR, branch, commit, or uncommitted diff, then each finding verified. Use: /codex-review, 'have Codex/Sol review this'.
 - [`astra-review`](.claude/skills/astra-review/SKILL.md) · Cross-vendor review on newest Astra (codex-run role astra, medium). Same lifecycle as codex-review. Use: /astra-review, 'have Astra review this'.

@@ -105,6 +105,11 @@
       "group": "discipline"
     },
     {
+      "name": "opus-crew",
+      "label": "Opus crew",
+      "group": "discipline"
+    },
+    {
       "name": "babysit-ci",
       "label": "Babysit CI",
       "group": "discipline"
